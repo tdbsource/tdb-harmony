@@ -1,124 +1,151 @@
 <!DOCTYPE html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aldrich&display=swap"><title>TDB HARMONY</title>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TDB HARMONY</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Aldrich&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.14.0/dist/maplibre-gl.css">
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.14.0/dist/maplibre-gl.js"></script>
 <style>
-:root{--bg:#0d1822;--pn:#14232f;--ln:#27394a;--tx:#dbe5ec;--mu:#8aa0b0;--sea:#0f2231;--land:#27425a;--sun:#f2b84b;--moon:#e8eef3;--q:#ff6b4a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
-header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 18px}
-h1{font:400 26px/1.2 Aldrich,Michroma,Orbitron,Eurostile,"Bank Gothic","Segoe UI",sans-serif;margin:0;letter-spacing:3px}
-h2{font:600 15px Georgia,serif;margin:0 0 8px}
-button{background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
-button:hover,button.on{border-color:var(--sun)}button:focus-visible,input:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
-main{padding:0 18px 24px;max-width:1400px;margin:auto}
-.mapw{position:relative;border:1px solid var(--ln);border-radius:8px;overflow:hidden;background:var(--sea)}
-canvas{display:block;width:100%}#tip{position:absolute;pointer-events:none;background:#000c;padding:4px 8px;border-radius:4px;font-size:13px;display:none;max-width:260px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px}
-.pn{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:14px}
-.big{font:600 40px/1 Georgia,serif}.mu{color:var(--mu);font-size:13px}
-.bar{height:10px;background:#0006;border-radius:5px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#4aa3c9,var(--sun))}
-table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:3px 4px;text-align:left;border-bottom:1px solid var(--ln)}td:not(:first-child),th:not(:first-child){text-align:right}th{color:var(--mu);font-weight:500}
-.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}input[type=range]{flex:1;min-width:160px;accent-color:var(--sun)}
-.warn{border-left:3px solid var(--sun);padding:8px 12px;margin-top:14px;color:var(--mu);font-size:13.5px;background:#f2b84b10}
-.hp{margin:0 0 10px;font-size:13.5px;color:var(--mu)}.hp summary{cursor:pointer;color:var(--sun)}.hp p{margin:6px 0 0;line-height:1.6}
-select{background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:6px;padding:6px 10px;font:inherit;max-width:220px}
-#intro{margin-bottom:14px;line-height:1.65}#intro h2,#gl h2{font-size:18px}#intro li{margin:4px 0}#gl dt{font-weight:600;margin-top:8px}#gl dd{margin:0;color:var(--mu)}
-#ci table td:last-child{text-align:right}
-.tm{font-size:.3em;line-height:0;vertical-align:super;letter-spacing:0;margin-left:3px;position:relative;top:-.2em}
+*{box-sizing:border-box;margin:0}
+:root{--pn:#14161b;--ln:#262a33;--tx:#eef0f4;--mu:#9aa3b5;--ac:#6c9bff;--w:#5b8def;--m:#b8c4e0;--s:#ff8a5c}
+html,body{height:100%}
+body{background:#000;color:var(--tx);font:15px/1.5 Roboto,system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden;font-variant-numeric:tabular-nums}
+button,select{font:inherit;color:var(--tx);background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:7px 11px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+header{display:flex;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--ln)}
+.logo{flex:1;font:400 22px Aldrich,Michroma,Orbitron,Eurostile,"Segoe UI",sans-serif;letter-spacing:3px;white-space:nowrap}
+.tmk{font-size:.32em;vertical-align:super;letter-spacing:0;margin-left:2px;position:relative;top:-.2em}
+select{max-width:150px}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px 0}
+.hc{text-align:left;display:flex;flex-direction:column;gap:1px;padding:10px 12px;border-radius:14px}
+.hc small{color:var(--mu);font-size:12px}.hc b{font-size:19px;line-height:1.25}.hc span{font-size:12px;color:var(--mu);line-height:1.35}
+.tabs{display:flex;gap:4px;margin:10px 14px 0;padding:3px;background:#ffffff0d;border:1px solid var(--ln);border-radius:12px}
+.tabs button{flex:1;border:0;background:none;padding:8px 4px;color:var(--mu);font-weight:500;border-radius:9px}
+.tabs button.on{background:linear-gradient(135deg,#2f58b0,#4f7fd8);color:#fff}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+.v{display:none;flex:1;min-height:0}.v.on{display:flex;flex-direction:column}
+.scr{overflow-y:auto;padding:12px 14px 28px;gap:12px}
+.chips{display:flex;gap:6px;padding:10px 14px;overflow-x:auto;flex:none}
+.ch{white-space:nowrap;border-radius:999px;padding:6px 12px;font-size:13px;color:var(--mu)}
+.ch.on{border-color:var(--ac);background:#6c9bff22;color:#fff}
+.mapw{position:relative;flex:1;min-height:250px;margin:0 14px;border-radius:16px;overflow:hidden;border:1px solid var(--ln)}
+#map{position:absolute;inset:0;background:#0a0f1d}
+.ov{position:absolute;z-index:5;background:#0b0c10ee;border:1px solid var(--ln);border-radius:12px;padding:10px 12px;font-size:13px}
+#hint{top:10px;left:10px;right:56px}#hint button{margin-top:8px;padding:5px 12px;background:var(--ac);color:#0b0c10;border:0;font-weight:700}
+#dk{left:10px;right:10px;bottom:10px;max-width:440px;display:none;z-index:6;font-size:14px}#dk.on{display:block}
+#dk.on~#lg{display:none}
+#dk .x{position:absolute;top:6px;right:8px;background:none;border:0;font-size:16px;padding:4px 8px;color:var(--mu)}
+#lg{left:10px;bottom:10px;font-size:11.5px;color:var(--mu);z-index:4;padding:7px 10px}
+.bar{height:8px;width:130px;border-radius:4px;margin:4px 0 2px;background:linear-gradient(90deg,#1e3a7a,#5b8def,#b8c4e0,#ff8a5c,#ff6a33)}
+.bar+div{display:flex;justify-content:space-between}
+.tb{display:flex;gap:10px;align-items:center;padding:10px 14px calc(10px + env(safe-area-inset-bottom));flex:none}
+.tb input{flex:1;accent-color:var(--ac)}.tb span{font-size:12.5px;color:var(--mu);min-width:110px;text-align:right}
+.cd{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:14px}
+.cd h3{font-size:15px;margin-bottom:6px}.cd p,.cd li,.cd dd{color:var(--mu);font-size:14px}.cd p+p{margin-top:8px}
+.cd ol{padding-left:20px}.cd li{margin:4px 0}.cd dt{font-weight:500;margin-top:8px}.cd dd{margin:0}
+.vd{font-size:21px;font-weight:700;line-height:1.3;margin-bottom:6px}
+.pg{height:6px;border-radius:3px;background:#ffffff14;overflow:hidden;margin:8px 0 4px}.pg i{display:block;height:100%;background:var(--ac)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:6px 4px;border-bottom:1px solid var(--ln);text-align:left}td:not(:first-child),th:not(:first-child){text-align:right}th{color:var(--mu);font-weight:500}
+.rw{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.mu{color:var(--mu)}canvas{width:100%;display:block}
+.bd{border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 10px Roboto,sans-serif;color:#10131a;cursor:pointer}
+.maplibregl-ctrl-attrib{background:#0b0c10b3!important;color:#9aa3b5!important}.maplibregl-ctrl-attrib a{color:#9dbbff!important}
+.maplibregl-ctrl-group{background:#14161b!important}.maplibregl-ctrl-group .maplibregl-ctrl-icon{filter:invert(1)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><h1 id="ttl"></h1><div><label id="lcn" for="cn" class="mu"></label> <select id="cn"></select> <button id="vw"></button> <button id="lg"></button></div></header>
+<header><div class="logo" id="logo"></div><select id="cn" aria-label="Country"></select><button id="lgb"></button></header>
+<section class="hero"><button class="hc cd" id="c1"></button><button class="hc cd" id="c2"></button></section>
+<nav class="tabs" id="tabs"></nav>
 <main>
-<section class="pn" id="intro"></section>
-<div class="mapw"><canvas id="map"></canvas><div id="tip"></div></div>
-<div class="ctl"><span id="lofs" class="mu"></span><input id="ofs" type="range" min="-168" max="168" value="0" step="1"><button id="rst"></button><span id="clk" class="mu"></span></div>
-<div class="grid">
-<div class="pn"><h2 id="h1"></h2><details class="hp" open><summary id="s1"></summary><p id="p1"></p></details><div class="big" id="idx"></div><div class="bar"><i id="ib"></i></div><div class="mu" id="idxd"></div></div>
-<div class="pn"><h2 id="h2"></h2><details class="hp" open><summary id="s2"></summary><p id="p2"></p></details><table id="bt"></table></div>
-<div class="pn"><h2 id="h3"></h2><details class="hp" open><summary id="s3"></summary><p id="p3"></p></details><canvas id="cur" height="150"></canvas><div class="mu" id="curd"></div></div>
-<div class="pn"><h2 id="h4"></h2><details class="hp" open><summary id="s4"></summary><p id="p4"></p></details><div class="ctl" style="margin:0 0 8px"><span id="lmg" class="mu"></span><input id="mg" type="range" min="2" max="6" step=".5" value="3"><b id="mgv"></b></div><canvas id="his" height="130"></canvas><div id="sd" style="margin-top:8px"></div></div>
-<div class="pn"><h2 id="h5"></h2><details class="hp" open><summary id="s5"></summary><p id="p5"></p></details><table id="ql"></table><div class="mu" id="st" style="margin-top:6px"></div></div>
-<div class="pn"><h2 id="h6"></h2><details class="hp" open><summary id="s6"></summary><p id="p6"></p></details><div id="ci"></div></div>
-</div>
-<section class="pn" id="gl" style="margin-top:14px"></section>
-<div class="warn" id="wn"></div>
+<div class="v on" id="v-map"><div class="chips" id="chips"></div>
+<div class="mapw"><div id="map"></div><div class="ov" id="hint"></div><div class="ov" id="dk"></div><div class="ov" id="lg"></div></div>
+<div class="tb"><button id="rst"></button><input id="ofs" type="range" min="-168" max="168" value="0" step="1" aria-label="Time"><span id="clk"></span></div></div>
+<div class="v scr" id="v-sk"></div><div class="v scr" id="v-me"></div><div class="v scr" id="v-gd"></div>
 </main>
 <script>
-const D=Math.PI/180,J0=Date.UTC(2000,0,1,12),AU=149597870.7,H=36e5;
-const S=Math.sin,C=Math.cos;
-// ---- metinler / texts
-const TX={tr:{ttl:"TDB HARMONY",lg:"English",vw:["Dünya","Ülke"],lofs:"Zaman kaydırıcı (saat):",rst:"Şimdi",
-h1:"Gelgit endeksi (Güneş + Ay)",h2:"Gök cisimleri",h3:"Gelgit eğrisi (seçili ülkenin merkezi, ±3 gün)",h4:"Ölçüm: depremler gelgit gücüyle ilişkili mi?",h5:"Son depremler (EMSC)",
-lmg:"En düşük büyüklük:",bt:["Cisim","Mesafe","Ay'a göre gelgit"],names:{Sun:"Güneş",Moon:"Ay",Mer:"Merkür",Ven:"Venüs",Mar:"Mars",Jup:"Jüpiter",Sat:"Satürn"},
-idxd:(p,ph)=>`Ay evresi: ${ph}% aydınlık. Yeni ay ve dolunayda Güneş ile Ay çekimi birleşir (büyük gelgit), dördünlerde zayıflar.`,
-curd:"Dikey gelgit kuvveti (Ay'ın ortalama etkisi = 1). Dikey çizgi: seçili an.",
-ql:["Zaman","M","Yer"],loading:"Deprem verisi yükleniyor…",err:"Deprem verisi alınamadı (internet ya da EMSC erişimi). Gök cisimleri hesapları çalışmaya devam eder.",
-st:n=>`${n} deprem, son 7 gün · EMSC · her 15 sn yenilenir`,
-sd:(n,m,z,v)=>`<b>${n}</b> deprem incelendi. Ortalama gelgit sırası: <b>%${m}</b> (rastgele olsaydı %50). Sapma: <b>${z}σ</b>. <br><span class="mu">${v}</span>`,
-v0:"Anlamlı bir ilişki yok: depremler gelgit gücünden bağımsız dağılıyor.",v1:"Dikkat çekici sapma var; ama kısa veriyle yanlış alarm olabilir, uzun süre izleyin.",
-hist:"Gelgit sırası dilimleri (düşük → yüksek). Kesikli çizgi: beklenen sayı.",few:"İstatistik için en az 20 deprem gerekir.",
-wn:"Bu araç tahmin yapmaz. Ay ve Güneş gelgiti fayları çok az etkiler; gezegenlerin etkisi Ay'ın milyonda biri düzeyindedir. Buradaki ölçüm, ilişkinin olup olmadığını herkesin kendi gözüyle görmesi içindir. Resmî uyarı yerine geçmez.",
-tipq:(m,d,r,p)=>`M${m} · ${d} km · ${r}<br>Gelgit sırası: %${p}`},
-en:{ttl:"TDB HARMONY",lg:"Türkçe",vw:["World","Country"],lofs:"Time offset (hours):",rst:"Now",
-h1:"Tidal index (Sun + Moon)",h2:"Celestial bodies",h3:"Tide curve (centre of selected country, ±3 days)",h4:"Measurement: do quakes follow tidal strength?",h5:"Recent earthquakes (EMSC)",
-lmg:"Minimum magnitude:",bt:["Body","Distance","Tide vs Moon"],names:{Sun:"Sun",Moon:"Moon",Mer:"Mercury",Ven:"Venus",Mar:"Mars",Jup:"Jupiter",Sat:"Saturn"},
-idxd:(p,ph)=>`Moon phase: ${ph}% lit. At new and full Moon, Sun and Moon pull together (spring tides); at quarters they partly cancel.`,
-curd:"Vertical tidal force (mean Moon effect = 1). Vertical line: selected time.",
-ql:["Time","M","Place"],loading:"Loading earthquake data…",err:"Could not load earthquake data (network or EMSC access). Sky calculations keep running.",
-st:n=>`${n} quakes, last 7 days · EMSC · refreshes every 15 s`,
-sd:(n,m,z,v)=>`<b>${n}</b> quakes analysed. Mean tidal rank: <b>${m}%</b> (50% if random). Deviation: <b>${z}σ</b>.<br><span class="mu">${v}</span>`,
-v0:"No meaningful relation: quakes are spread independently of tidal strength.",v1:"Notable deviation, but short data can give false alarms; keep watching over time.",
-hist:"Tidal-rank bins (low → high). Dashed line: expected count.",few:"At least 20 quakes are needed for statistics.",
-wn:"This tool does not predict earthquakes. Moon and Sun tides barely affect faults; planetary effects are about a millionth of the Moon's. The measurement lets anyone check whether a relation exists. It does not replace official warnings.",
-tipq:(m,d,r,p)=>`M${m} · ${d} km · ${r}<br>Tidal rank: ${p}%`}};
-let lang=/^tr/i.test(navigator.language)?"tr":"en",view=0,quakes=[],qState="load";
-
+const $=i=>document.getElementById(i),S=Math.sin,C=Math.cos,D=Math.PI/180,J0=Date.UTC(2000,0,1,12),AU=149597870.7,H=36e5;
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const f=(s,...a)=>s.replace(/\{(\d)\}/g,(_,i)=>a[i]);
+const CL=["#5b8def","#b8c4e0","#ff8a5c"];
+/* ---------- metinler / texts ---------- */
+const TX={tr:{
+c1:"Gelgit gücü şimdi",cls:["Zayıf","Orta","Güçlü"],cl1:["Güneş ve Ay birbirine dik çekiyor.","Güneş ve Ay kısmen birlikte çekiyor.","Güneş ve Ay aynı hizada, çekim güçlü."],
+ph:["Yeni ay","Büyüyen hilal","İlk dördün","Büyüyen ay","Dolunay","Küçülen ay","Son dördün","Küçülen hilal"],
+c2:"Gelgit-deprem ölçümü",vd:["Veri toplanıyor","İlişki görünmüyor","Fark görülüyor"],c2s:"{0} deprem · son 7 gün",
+tabs:["Harita","Gökyüzü","Ölçüm","Rehber"],ch:["Gelgit haritası","Depremler","Gök cisimleri","Gece"],
+hint:"İlk kez mi? <b>Renkli zemin</b> gelgit gücünü gösterir (mavi zayıf, turuncu güçlü). <b>Daireler</b> son 7 günün depremleridir. <b>☉ ve ☾</b> Güneş ile Ay'ın tam tepede olduğu yerdir. Dokunarak ayrıntı görebilirsin.",ok:"Anladım",
+lgw:"Zayıf",lgs:"Güçlü",lgq:"Gelgit gücü · daire boyu = deprem büyüklüğü",now:"Şimdi",nomap:"Harita yüklenemedi. İnternet bağlantını kontrol et.",
+qd:"O andaki gelgit gücü",qr:"aynı yerdeki rastgele anların %{0}'inden daha güçlü",depth:"km derinlik",unk:"hesaplanıyor",goMe:"Ölçümü aç",
+bn:{Sun:"Güneş",Moon:"Ay",Mer:"Merkür",Ven:"Venüs",Mar:"Mars",Jup:"Jüpiter",Sat:"Satürn"},
+bs:"Şu an tam tepesinde olduğu yer: {0}",bdist:"Uzaklık: {0}",bm:"Gelgitin ana kaynağı. Bu noktada ve tam karşısında gelgit en yüksek.",bsn:"Gelgitin yaklaşık yarısını bu kadar uzaktan bile Güneş yapar.",bp:"Etkisi Ay'ın %{0}'i. Yok sayılabilir.",
+sk1:"Sıradaki güçlü gelgit günleri",sk1d:"Yeni ay ve dolunay civarında Güneş ile Ay birlikte çeker.",sk2:"Gelgit eğrisi (±3 gün) · merkez: {0}",sk2d:"Çizgi yükseldikçe gelgit kuvveti artar. Sarı çizgi seçili andır.",
+sk3:"Gök cisimleri",sk3d:"Gezegenlerin etkisi Ay'ın milyonda biri düzeyindedir; yok sayılır.",cols:["Cisim","Uzaklık","Ay'a göre etki"],
+me1:"Depremler gelgit gücüne bakıyor mu?",mfew:"Henüz yeterli deprem yok ({0}/20). Sonuç için biraz daha veri gerekir.",
+mnone:"İlişki görünmüyor. Depremler gelgit güçlüyken de zayıfken de benzer sıklıkta oluyor.",
+mdiff:"Beklenenden farklı bir dağılım var. Kısa sürede tesadüfen de çıkabilir; birkaç gün daha izleyin.",
+mst:"Ortalama gelgit sırası: %{0} (rastgele olsaydı %50) · sapma {1}σ",
+mbins:["Çok zayıf","Zayıf","Orta","Güçlü","Çok güçlü"],mch:"Depremlerin gelgit gücüne göre dağılımı",mchd:"Kesikli çizgi: ilişki olmasaydı beklenen sayı.",
+mmg:"Deprem boyutu",mgl:["Hepsi","M3+","M4+","M5+"],mhow:"Nasıl okunur?",
+mhowt:"Her deprem için olduğu andaki gelgit gücünü hesaplıyoruz ve aynı yerde rastgele seçilmiş başka anlarla karşılaştırıyoruz. Çubuklar yaklaşık eşitse ilişki yoktur. Sapma 2.5'ten büyükse dikkat çekicidir; küçükse tesadüf sayılır.",
+about:"{0} hakkında",ar:["Son 7 gün","Günde ortalama","M4 ve üstü","En büyük","Ortalama derinlik"],loading:"Deprem verisi yükleniyor…",err:"Deprem verisi alınamadı. İnternet ya da EMSC erişimini kontrol et.",nodata:"Bu ülkede son 7 günde veri yok.",
+g1:"TDB HARMONY nedir?",g1t:"Ay ve Güneş denizleri çekerek gelgit yapar. Aynı çekim yerkabuğunu da çok az sıkıştırıp gevşetir. Bazı bilim insanları bunun, kırılmaya çok yakın bir fayı tetikleyebileceğini düşünür. TDB HARMONY bu fikri herkesin kendi gözüyle sınaması için yapıldı.",
+g2:"Deprem tahmini yapmaz",g2t:"“Deprem ne zaman olacak?” sorusuna cevap vermez. Sadece “gelgit gücü ile depremler arasında ilişki var mı?” sorusuna canlı veriyle bakar.",
+g3:"3 adımda kullanım",g3l:["Üstten bir ülke seç.","Haritada renkli zemin gelgit gücünü, daireler depremleri gösterir. Bir daireye ya da ☉ ☾ simgesine dokun.","Ölçüm sekmesinde sonucu gör. Alttaki zaman çubuğuyla geçmişe ve geleceğe git."],
+g4:"Sık sorulanlar",g4l:[["Gezegenler deprem yapar mı?","Hayır. Etkileri Ay'ın milyonda biri kadardır; bilimsel kanıt yoktur."],["Sonuç neden genelde “ilişki yok” çıkıyor?","Gelgit etkisi çok küçüktür. Araştırmalar da çoğunlukla belirgin bir ilişki bulamıyor."],["Veriler nereden geliyor?","Depremler Avrupa-Akdeniz Sismoloji Merkezi'nden (EMSC), konumlar astronomi formüllerinden gelir."]],
+g5:"Küçük sözlük",g5l:[["Gelgit","Ay ve Güneş çekimiyle suların (ve çok az yerkabuğunun) kalkıp inmesi."],["Büyüklük (M)","Depremin gücü. Her +1 yaklaşık 32 kat enerji demektir."],["Fay","Yerkabuğundaki büyük çatlak."],["σ (sapma)","Sonucun tesadüften ne kadar uzak olduğu. 0'a yakınsa tesadüf."]],
+g6:"Bu araç resmî bir uyarı sistemi değildir ve deprem tahmini yapmaz. Bilgilendirme ve merak amaçlıdır."},
+en:{
+c1:"Tidal strength now",cls:["Weak","Medium","Strong"],cl1:["Sun and Moon pull at right angles.","Sun and Moon partly pull together.","Sun and Moon are lined up: strong pull."],
+ph:["New Moon","Waxing crescent","First quarter","Waxing gibbous","Full Moon","Waning gibbous","Last quarter","Waning crescent"],
+c2:"Tide–quake measurement",vd:["Collecting data","No relation seen","A difference seen"],c2s:"{0} quakes · last 7 days",
+tabs:["Map","Sky","Measure","Guide"],ch:["Tide map","Earthquakes","Sky bodies","Night"],
+hint:"First time? The <b>coloured ground</b> shows tidal strength (blue weak, orange strong). <b>Circles</b> are the last 7 days of earthquakes. <b>☉ and ☾</b> mark where the Sun and Moon are straight overhead. Tap anything for details.",ok:"Got it",
+lgw:"Weak",lgs:"Strong",lgq:"Tidal strength · circle size = magnitude",now:"Now",nomap:"The map could not load. Check your connection.",
+qd:"Tidal strength at that moment",qr:"stronger than {0}% of random moments at the same place",depth:"km deep",unk:"calculating",goMe:"Open measurement",
+bn:{Sun:"Sun",Moon:"Moon",Mer:"Mercury",Ven:"Venus",Mar:"Mars",Jup:"Jupiter",Sat:"Saturn"},
+bs:"Straight overhead right now at: {0}",bdist:"Distance: {0}",bm:"The main source of tides. Tides are highest at this point and directly opposite.",bsn:"Even from this far, the Sun causes about half as much tide as the Moon.",bp:"Its effect is {0}% of the Moon's. Negligible.",
+sk1:"Upcoming strong-tide days",sk1d:"Around new and full Moon the Sun and Moon pull together.",sk2:"Tide curve (±3 days) · centre: {0}",sk2d:"A higher line means stronger tidal force. The yellow line is the selected time.",
+sk3:"Sky bodies",sk3d:"Planetary effects are about a millionth of the Moon's and are ignored.",cols:["Body","Distance","Effect vs Moon"],
+me1:"Do earthquakes follow tidal strength?",mfew:"Not enough quakes yet ({0}/20). A little more data is needed.",
+mnone:"No relation seen. Quakes happen about equally often when the tide is strong or weak.",
+mdiff:"The spread differs from chance. It can still be luck over a short time; watch a few more days.",
+mst:"Mean tidal rank: {0}% (50% if random) · deviation {1}σ",
+mbins:["Very weak","Weak","Medium","Strong","Very strong"],mch:"Quakes by tidal strength",mchd:"Dashed line: expected count if there were no relation.",
+mmg:"Quake size",mgl:["All","M3+","M4+","M5+"],mhow:"How to read this",
+mhowt:"For each quake we calculate the tidal strength at that moment and compare it with random other moments at the same place. If the bars are about equal, there is no relation. A deviation above 2.5 is notable; smaller is chance.",
+about:"About {0}",ar:["Last 7 days","Average per day","M4 and above","Largest","Average depth"],loading:"Loading earthquake data…",err:"Could not load earthquake data. Check your connection or EMSC access.",nodata:"No data for this country in the last 7 days.",
+g1:"What is TDB HARMONY?",g1t:"The Moon and Sun pull on the oceans and cause tides. The same pull squeezes and relaxes the solid ground by a tiny amount. Some scientists think this could trigger a fault that is already close to breaking. TDB HARMONY lets anyone test that idea with their own eyes.",
+g2:"It does not predict earthquakes",g2t:"It cannot tell you when an earthquake will happen. It only asks: “is there a relation between tidal strength and earthquakes?” using live data.",
+g3:"Use it in 3 steps",g3l:["Pick a country at the top.","On the map the coloured ground is tidal strength and circles are earthquakes. Tap a circle or the ☉ ☾ symbols.","See the result in the Measure tab. Use the time bar below the map to travel in time."],
+g4:"FAQ",g4l:[["Do planets cause earthquakes?","No. Their effect is about a millionth of the Moon's and there is no scientific evidence."],["Why is the result usually “no relation”?","The tidal effect is very small, and studies mostly find no clear relation."],["Where does the data come from?","Quakes come from the European-Mediterranean Seismological Centre (EMSC); positions come from astronomy formulas."]],
+g5:"Mini glossary",g5l:[["Tide","The rise and fall of water (and slightly the ground) from the pull of the Moon and Sun."],["Magnitude (M)","Quake strength. Each +1 is about 32 times more energy."],["Fault","A large crack in the Earth's crust."],["σ (deviation)","How far the result is from chance. Near 0 means chance."]],
+g6:"This tool is not an official warning system and does not predict earthquakes. It is for information and curiosity."}};
 const CT=[
-{tr:"Türkiye",en:"Türkiye",s:35,n:43,w:24,e:45,mm:2.5,nt:"Anadolu üç büyük sistemin arasında sıkışmış durumda: Kuzey Anadolu Fayı, Doğu Anadolu Fayı ve Ege'nin açılma bölgesi. Büyük depremlerin çoğu bu hatlar boyunca olur.",ne:"Anatolia is squeezed between three big systems: the North Anatolian Fault, the East Anatolian Fault and the extending Aegean region. Most large quakes happen along these lines."},
-{tr:"Dünya (M4.5+)",en:"World (M4.5+)",mm:4.5,nt:"Tüm dünya gösteriliyor. Çok fazla küçük deprem olduğu için yalnızca M4.5 ve üzeri depremler listelenir.",ne:"The whole world is shown. Because there are so many small quakes, only M4.5 and above are listed."},
-{tr:"Japonya",en:"Japan",s:30,n:46,w:128,e:146,mm:4,nt:"Dört plakanın buluştuğu yerde bulunur; okyanus plakaları adaların altına dalar. Dünyanın en sık sarsılan ülkelerinden biridir.",ne:"Sits where four plates meet; ocean plates dive beneath the islands. One of the most frequently shaken countries on Earth."},
-{tr:"Şili",en:"Chile",s:-56,n:-17,w:-76,e:-66,mm:4,nt:"Nazca plakası And Dağları'nın altına dalar. Kayıtlı en büyük deprem (1960, M9.5) burada oldu.",ne:"The Nazca plate dives beneath the Andes. The largest recorded earthquake (1960, M9.5) happened here."},
-{tr:"Endonezya",en:"Indonesia",s:-11,n:6,w:95,e:141,mm:4.5,nt:"Pasifik 'Ateş Çemberi' üzerinde, birçok dalma hattının birleştiği yerde. Çok sayıda deprem ve volkan vardır.",ne:"On the Pacific 'Ring of Fire', where many subduction zones meet. Lots of earthquakes and volcanoes."},
+{tr:"Türkiye",en:"Türkiye",s:35,n:43,w:24,e:45,mm:2.5,nt:"Anadolu üç büyük sistemin arasında sıkışmış: Kuzey Anadolu Fayı, Doğu Anadolu Fayı ve Ege'nin açılma bölgesi.",ne:"Anatolia is squeezed between the North Anatolian Fault, the East Anatolian Fault and the extending Aegean."},
+{tr:"Dünya (M4.5+)",en:"World (M4.5+)",mm:4.5,nt:"Tüm dünya gösteriliyor; çok sayıda küçük deprem olduğu için yalnızca M4.5 ve üzeri listelenir.",ne:"The whole world is shown; only M4.5 and above are listed because there are so many small quakes."},
+{tr:"Japonya",en:"Japan",s:30,n:46,w:128,e:146,mm:4,nt:"Dört plakanın buluştuğu yer; okyanus plakaları adaların altına dalar.",ne:"Four plates meet here; ocean plates dive beneath the islands."},
+{tr:"Şili",en:"Chile",s:-56,n:-17,w:-76,e:-66,mm:4,nt:"Nazca plakası And Dağları'nın altına dalar. Kayıtlı en büyük deprem (1960, M9.5) burada oldu.",ne:"The Nazca plate dives under the Andes. The largest recorded quake (1960, M9.5) happened here."},
+{tr:"Endonezya",en:"Indonesia",s:-11,n:6,w:95,e:141,mm:4.5,nt:"Pasifik 'Ateş Çemberi' üzerinde, birçok dalma hattının birleştiği yerde.",ne:"On the Pacific 'Ring of Fire', where many subduction zones meet."},
 {tr:"Meksika",en:"Mexico",s:14,n:33,w:-118,e:-86,mm:4,nt:"Cocos plakası kıtanın altına dalar; Pasifik kıyısı çok hareketlidir.",ne:"The Cocos plate dives under the continent; the Pacific coast is very active."},
 {tr:"ABD – Kaliforniya",en:"USA – California",s:32,n:42,w:-125,e:-114,mm:2.5,nt:"San Andreas Fayı: Pasifik ve Kuzey Amerika plakaları yan yana kayar.",ne:"The San Andreas Fault: the Pacific and North American plates slide past each other."},
 {tr:"İtalya",en:"Italy",s:36,n:47,w:6,e:19,mm:2.5,nt:"Afrika plakası Avrupa'ya doğru ilerler; Apenin Dağları ve Sicilya sık sarsılır.",ne:"The African plate pushes towards Europe; the Apennines and Sicily are often shaken."},
-{tr:"Yunanistan",en:"Greece",s:34,n:42,w:19,e:30,mm:3,nt:"Ege bölgesi dünyanın en hareketli yerlerinden biridir; Afrika plakası Girit'in altına dalar.",ne:"The Aegean is one of the most active regions in the world; the African plate dives beneath Crete."},
-{tr:"İran",en:"Iran",s:25,n:40,w:44,e:64,mm:3.5,nt:"Arap plakası Avrasya'ya çarpar; Zagros ve Elburz dağları bu çarpışmanın sonucudur.",ne:"The Arabian plate collides with Eurasia; the Zagros and Alborz mountains are the result."},
-{tr:"Yeni Zelanda",en:"New Zealand",s:-48,n:-33,w:165,e:180,mm:3.5,nt:"Pasifik ve Avustralya plakalarının sınırı ülkenin içinden geçer.",ne:"The boundary of the Pacific and Australian plates runs through the country."},
+{tr:"Yunanistan",en:"Greece",s:34,n:42,w:19,e:30,mm:3,nt:"Ege dünyanın en hareketli yerlerinden biridir; Afrika plakası Girit'in altına dalar.",ne:"The Aegean is among the most active regions; the African plate dives beneath Crete."},
+{tr:"İran",en:"Iran",s:25,n:40,w:44,e:64,mm:3.5,nt:"Arap plakası Avrasya'ya çarpar; Zagros ve Elburz dağları bunun sonucudur.",ne:"The Arabian plate hits Eurasia; the Zagros and Alborz mountains are the result."},
+{tr:"Yeni Zelanda",en:"New Zealand",s:-48,n:-33,w:165,e:180,mm:3.5,nt:"Pasifik ve Avustralya plakalarının sınırı ülkenin içinden geçer.",ne:"The Pacific–Australian plate boundary runs through the country."},
 {tr:"Peru",en:"Peru",s:-19,n:0,w:-82,e:-68,mm:4,nt:"Nazca plakası And Dağları'nın altına dalar.",ne:"The Nazca plate dives beneath the Andes."},
 {tr:"Nepal",en:"Nepal",s:26,n:31,w:79,e:89,mm:3.5,nt:"Hindistan plakası Asya'yı iter; Himalayalar böyle yükseldi.",ne:"The Indian plate pushes into Asia; this is how the Himalayas rose."},
 {tr:"Filipinler",en:"Philippines",s:4,n:22,w:116,e:128,mm:4,nt:"Birçok küçük plaka ve dalma hattı bir arada; deprem ve volkan sık görülür.",ne:"Many small plates and subduction zones together; quakes and volcanoes are common."},
-{tr:"Pakistan",en:"Pakistan",s:23,n:38,w:60,e:78,mm:3.5,nt:"Hindistan ve Avrasya plakalarının çarpıştığı bölgedir.",ne:"A region where the Indian and Eurasian plates collide."}];
-let CN=CT[0];
-function fitView(){if(CN.s==null){CN.la=0;CN.lo=0;VW[1]=[-180,180,-90,90];return}
-CN.la=(CN.s+CN.n)/2;CN.lo=(CN.w+CN.e)/2;let dw=CN.e-CN.w,dh=CN.n-CN.s;if(dh/dw>.6)dw=dh/.6;if(dh/dw<.4)dh=dw*.4;dw*=1.15;dh*=1.15;VW[1]=[CN.lo-dw/2,CN.lo+dw/2,CN.la-dh/2,CN.la+dh/2]}
-function pick(i){CN=CT[i];quakes=[];seen.clear();qState="load";$("mg").value=Math.max(3,CN.mm);view=CN.s==null?0:1;fitView();text();qlist();stats();emsc(true);tick()}
-function cinfo(){const G=GUIDE[lang],q=quakes,n=q.length;let h=`<p>${lang==="tr"?CN.nt:CN.ne}</p>`;
-if(n){const mx=q.reduce((a,b)=>b.m>a.m?b:a);h+=G.ci(n,(n/7).toFixed(1),mx.m.toFixed(1),mx.reg,Math.round(q.reduce((a,b)=>a+b.d,0)/n),q.filter(x=>x.m>=4).length,CN.mm)}else h+=`<p class="mu">${G.cn}</p>`;$("ci").innerHTML=h}
-function guideText(){const G=GUIDE[lang];$("intro").innerHTML=G.intro;$("gl").innerHTML=G.gl;$("lcn").textContent=G.lcn;$("h6").textContent=G.h6;
-for(let i=1;i<7;i++){$("s"+i).textContent=G.q;$("p"+i).innerHTML=G.p[i-1]}
-const sel=$("cn");sel.innerHTML=CT.map((c,i)=>`<option value="${i}">${c[lang]}</option>`).join("");sel.value=CT.indexOf(CN);cinfo()}
-const GUIDE={
-tr:{lcn:"Ülke:",q:"Bu bölüm ne işe yarar?",h6:"Seçili ülke hakkında",cn:"Bu ülke için son 7 günde veri yok ya da henüz yüklenmedi.",
-ci:(n,pd,mx,rg,dp,m4,mm)=>`<table><tr><td>Son 7 gün (M${mm}+)</td><td>${n}</td></tr><tr><td>Günde ortalama</td><td>${pd}</td></tr><tr><td>M4 ve üstü</td><td>${m4}</td></tr><tr><td>En büyük</td><td>M${mx} · ${rg}</td></tr><tr><td>Ortalama derinlik</td><td>${dp} km</td></tr></table>`,
-intro:`<h2>Bu yazılım nedir?</h2><p>Ay ve Güneş denizleri çekerek gelgit yapar. Aynı çekim yerkabuğunu da ufacık sıkıştırıp gevşetir. Bazı bilim insanları bunun, zaten kırılmaya çok yakın bir fayı "son küçük itmeyle" tetikleyebileceğini düşünür. Bu sayfa o fikri <b>kendi gözünle sınaman</b> için yapıldı: gök cisimlerinin şu anki yerini gösterir, gelgit gücünü hesaplar ve gerçek depremlerle karşılaştırır.</p><p><b>Deprem tahmini yapmaz.</b> "Deprem ne zaman olacak?" sorusuna cevap vermez. Sadece "gelgit gücü ile depremler arasında bir ilişki var mı?" sorusuna veriyle bakar.</p><p><b>Nasıl kullanılır?</b></p><ol><li>Sağ üstten bir ülke seç (ya da "Dünya").</li><li>Haritadaki renkli daireler son 7 günün depremleridir. Daire büyükse deprem büyüktür. Renk, depremin olduğu andaki gelgit gücünü gösterir: mavi düşük, kırmızı yüksek. Sarı ☉ Güneş'in, beyaz ☾ Ay'ın o an tam tepede olduğu yerdir. Harf çiftleri (Me, Ve, Ma, Ju, Sa) gezegenlerdir.</li><li>"Ölçüm" kutusuna bak: depremler gelgit gücü yüksekken daha mı sık oluyor?</li><li>Alttaki kaydırıcıyla geçmişe ya da geleceğe git, gök cisimlerinin yerini izle. "Şimdi" düğmesi seni geri getirir.</li></ol>`,
-p:["Güneş ve Ay aynı hizadayken (yeni ay ve dolunay) çekimleri toplanır, sayı yükselir. Yarım ay zamanı birbirlerini zayıflatır, sayı düşer. %100, olabilecek en güçlü durumdur.","Her cismin Dünya'yı o an ne kadar çektiğini gösterir. Son sütunda Ay'ın ortalama gücü %100 sayılır. Gezegenlerin değeri o kadar küçüktür ki (örneğin 0.0001%) etkileri yok sayılır. Gezegenlerin deprem yaptığına dair bilimsel kanıt yoktur.","Çizgi, seçtiğin ülkenin ortasında gelgit gücünün 3 gün öncesinden 3 gün sonrasına nasıl değiştiğini gösterir. Çizgi yüksekteyse gelgit kuvveti yüksektir. Sarı dikey çizgi şimdiki (ya da kaydırıcıda seçtiğin) andır.","Her deprem için olduğu andaki gelgit gücü hesaplanır ve aynı yerde rastgele seçilmiş başka anlarla kıyaslanır. 'Sıra' %0 en zayıf, %100 en güçlü demektir. Hiç ilişki yoksa ortalama %50 çıkar ve çubuklar yaklaşık eşit boyda olur. Sapma (σ) 2.5'ten büyükse dikkat çekicidir, küçükse tesadüf sayılır. Deprem sayısı azsa sonuç güvenilmez: büyüklük çubuğunu düşür ya da sayfayı daha uzun süre açık tut.","Avrupa-Akdeniz Sismoloji Merkezi'nin (EMSC) verdiği en son depremler, kendi saatinle. Sayfa her 15 saniyede yeni deprem var mı diye bakar. Yer adları EMSC'nin kendi bölge adlarıdır.","Seçtiğin ülkenin neden sarsıldığını kısaca anlatır ve son 7 gündeki sayıları verir. Sayıların hepsi yukarıdaki canlı veriden hesaplanır."],
-gl:`<h2>Küçük sözlük</h2><dl><dt>Gelgit</dt><dd>Ay ve Güneş'in çekimiyle suların (ve çok az yerkabuğunun) yükselip alçalması.</dd><dt>Yeni ay / dolunay</dt><dd>Güneş, Dünya ve Ay'ın aynı hizada olduğu zamanlar. Gelgit en güçlüdür.</dd><dt>Büyüklük (M)</dt><dd>Depremin gücü. Her 1 birim artış yaklaşık 32 kat daha fazla enerji demektir.</dd><dt>Derinlik</dt><dd>Depremin yerin kaç km altında başladığı.</dd><dt>Fay</dt><dd>Yerkabuğundaki büyük çatlak. Depremler fayların kırılmasıyla olur.</dd><dt>EMSC</dt><dd>Avrupa-Akdeniz Sismoloji Merkezi. Deprem verisinin geldiği kaynak.</dd><dt>σ (sapma)</dt><dd>Sonucun rastgeleden ne kadar uzak olduğu. 0'a yakınsa tesadüf, çok büyükse dikkat çekici.</dd><dt>AU</dt><dd>Dünya-Güneş mesafesi (yaklaşık 150 milyon km).</dd></dl>`},
-en:{lcn:"Country:",q:"What is this section for?",h6:"About the selected country",cn:"No data for this country in the last 7 days, or not loaded yet.",
-ci:(n,pd,mx,rg,dp,m4,mm)=>`<table><tr><td>Last 7 days (M${mm}+)</td><td>${n}</td></tr><tr><td>Average per day</td><td>${pd}</td></tr><tr><td>M4 and above</td><td>${m4}</td></tr><tr><td>Largest</td><td>M${mx} · ${rg}</td></tr><tr><td>Average depth</td><td>${dp} km</td></tr></table>`,
-intro:`<h2>What is this?</h2><p>The Moon and the Sun pull on the oceans and make tides. The same pull also squeezes and relaxes the solid ground by a tiny amount. Some scientists think this could act as a "last small nudge" on a fault that is already close to breaking. This page lets you <b>test that idea yourself</b>: it shows where the celestial bodies are right now, calculates the tidal strength and compares it with real earthquakes.</p><p><b>It does not predict earthquakes.</b> It cannot tell you when one will happen. It only asks: "is there a relation between tidal strength and earthquakes?"</p><p><b>How to use it</b></p><ol><li>Pick a country at the top right (or "World").</li><li>Coloured circles on the map are the last 7 days of earthquakes. Bigger circle = bigger quake. Colour shows the tidal strength at the moment of the quake: blue is low, red is high. The yellow ☉ is where the Sun is straight overhead, the white ☾ where the Moon is. Letter pairs (Me, Ve, Ma, Ju, Sa) are planets.</li><li>Look at the "Measurement" box: do quakes happen more often when tides are strong?</li><li>Use the slider below the map to travel in time and watch the bodies move. "Now" brings you back.</li></ol>`,
-p:["When the Sun and Moon line up (new and full Moon) their pulls add up and the number rises. Around half Moon they partly cancel and it drops. 100% is the strongest possible case.","Shows how strongly each body pulls on Earth right now. In the last column the Moon's average strength counts as 100%. Planet values are so tiny (e.g. 0.0001%) that they can be ignored. There is no scientific evidence that planets cause earthquakes.","The line shows how tidal strength changes at the centre of your chosen country from 3 days ago to 3 days ahead. Higher line = stronger tidal force. The yellow vertical line is now (or the time you picked with the slider).","For each quake we calculate the tidal strength at that moment and compare it with randomly chosen other moments at the same place. 'Rank' 0% is weakest, 100% strongest. With no relation the average is about 50% and the bars are roughly equal. A deviation (σ) above 2.5 is notable; smaller is just chance. With few quakes the result is unreliable: lower the magnitude slider or keep the page open longer.","The latest quakes from the European-Mediterranean Seismological Centre (EMSC), in your local time. The page checks for new quakes every 15 seconds. Place names are EMSC's own region names.","A short note on why the selected country shakes, plus counts for the last 7 days. All numbers are calculated from the live data above."],
-gl:`<h2>Mini glossary</h2><dl><dt>Tide</dt><dd>The rise and fall of water (and, slightly, the ground) caused by the pull of the Moon and the Sun.</dd><dt>New Moon / Full Moon</dt><dd>When the Sun, Earth and Moon line up. Tides are strongest.</dd><dt>Magnitude (M)</dt><dd>The strength of an earthquake. Each +1 means about 32 times more energy.</dd><dt>Depth</dt><dd>How many km below the surface the quake started.</dd><dt>Fault</dt><dd>A large crack in the Earth's crust. Earthquakes happen when faults break.</dd><dt>EMSC</dt><dd>European-Mediterranean Seismological Centre, the source of the quake data.</dd><dt>σ (deviation)</dt><dd>How far the result is from pure chance. Near 0 = chance; very large = notable.</dd><dt>AU</dt><dd>Earth-Sun distance (about 150 million km).</dd></dl>`}};
-const t=()=>TX[lang];
-// ---- astronomi / astronomy
+{tr:"Pakistan",en:"Pakistan",s:23,n:38,w:60,e:78,mm:3.5,nt:"Hindistan ve Avrasya plakalarının çarpıştığı bölge.",ne:"A region where the Indian and Eurasian plates collide."}];
+/* ---------- astronomi / astronomy ---------- */
 const EL={Mer:[.38709927,.00000037,.20563593,.00001906,7.00497902,-.00594749,252.2503235,149472.67411175,77.45779628,.16047689,48.33076593,-.12534081],
 Ven:[.72333566,.0000039,.00677672,-.00004107,3.39467605,-.0007889,181.9790995,58517.81538729,131.60246718,.00268329,76.67984255,-.27769418],
 E:[1.00000261,.00000562,.01671123,-.00004392,-.00001531,-.01294668,100.46457166,35999.37244981,102.93768193,.32327364,0,0],
 Mar:[1.52371034,.00001847,.0933941,.00007882,1.84969142,-.00813131,-4.55343205,19140.30268499,-23.94362959,.44441088,49.55953891,-.29257343],
 Jup:[5.202887,-.00011607,.04838624,-.00013253,1.30439695,-.00183714,34.39644051,3034.74612775,14.72847983,.21252668,100.47390909,.20469106],
 Sat:[9.53667594,-.0012506,.05386179,-.00050991,2.48599187,.00193609,49.95424423,1222.49362201,92.59887831,-.41897216,113.66242448,-.28867794]};
-const GM={Sun:1.32712e11,Moon:4902.8,Mer:22032,Ven:324859,Mar:42828,Jup:1.26687e8,Sat:3.7931e7};
-const T0=GM.Moon/384400**3;
-function kep(e,T){const a=e[0]+e[1]*T,ec=e[2]+e[3]*T,I=(e[4]+e[5]*T)*D,L=e[6]+e[7]*T,w=e[8]+e[9]*T,O=(e[10]+e[11]*T)*D;
-const M=((L-w)%360)*D;let E=M;for(let i=0;i<14;i++)E=M+ec*S(E);
+const GM={Sun:1.32712e11,Moon:4902.8,Mer:22032,Ven:324859,Mar:42828,Jup:1.26687e8,Sat:3.7931e7},T0=GM.Moon/384400**3;
+function kep(e,T){const a=e[0]+e[1]*T,ec=e[2]+e[3]*T,I=(e[4]+e[5]*T)*D,L=e[6]+e[7]*T,w=e[8]+e[9]*T,O=(e[10]+e[11]*T)*D,M=((L-w)%360)*D;let E=M;for(let i=0;i<14;i++)E=M+ec*S(E);
 const x=a*(C(E)-ec),y=a*Math.sqrt(1-ec*ec)*S(E),o=w*D-O,co=C(o),so=S(o),cI=C(I),sI=S(I),cO=C(O),sO=S(O);
 return[(co*cO-so*sO*cI)*x+(-so*cO-co*sO*cI)*y,(co*sO+so*cO*cI)*x+(-so*sO+co*cO*cI)*y,so*sI*x+co*sI*y]}
 function moonVec(d){const L=218.316+13.176396*d,Dd=(297.85+12.190749*d)*D,M=(357.529+.9856*d)*D,P=(134.963+13.064993*d)*D,F=(93.272+13.22935*d)*D;
@@ -130,69 +157,112 @@ const nl=x=>((x+180)%360+360)%360-180;
 function sub(v,ms){const d=(ms-J0)/864e5,ep=23.4393*D,x=v[0],y=v[1]*C(ep)-v[2]*S(ep),z=v[1]*S(ep)+v[2]*C(ep),r=Math.hypot(x,y,z);
 return{lat:Math.asin(z/r)/D,lon:nl(Math.atan2(y,x)/D-(280.46061837+360.98564736629*d)),r,el:Math.atan2(v[1],v[0])}}
 function sky(ms){const b=bodies(ms),o={};for(const k in b)o[k]=sub(b[k],ms);return o}
-function tide(lat,lon,m,s){const f=(q,T)=>{const c=S(lat*D)*S(q.lat*D)+C(lat*D)*C(q.lat*D)*C((lon-q.lon)*D);return T*(3*c*c-1)/2};
-return f(m,(384400/m.r)**3)+f(s,.459*(AU/s.r)**3)}
-function index(sk){const Tm=(384400/sk.Moon.r)**3,Ts=.459*(AU/sk.Sun.r)**3,psi=sk.Moon.el-sk.Sun.el;
-return{a:Math.sqrt(Tm*Tm+Ts*Ts+2*Tm*Ts*C(2*psi))/1.73*100,ph:Math.round((1-C(psi))/2*100)}}
-// ---- harita / map
-const cv=document.getElementById("map"),cx=cv.getContext("2d");let land=null;
-const VW=[[-180,180,-90,90],[24,45,34,43.5]];
-async function loadLand(){try{const r=await fetch("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json"),j=await r.json(),[sx,sy]=j.transform.scale,[tx,ty]=j.transform.translate;
-const arcs=j.arcs.map(a=>{let x=0,y=0;return a.map(p=>{x+=p[0];y+=p[1];return[x*sx+tx,y*sy+ty]})});
-const ring=ids=>{let pts=[];for(const i of ids)pts.push(...(i<0?arcs[~i].slice().reverse():arcs[i]));return pts};
-land=[];const g=j.objects.land,gs=g.geometries||[g];for(const q of gs){const polys=q.type==="Polygon"?[q.arcs]:q.arcs;for(const p of polys)for(const r of p)land.push(ring(r))}}catch(e){land=null}draw()}
-let hits=[];
-function draw(){const w=cv.clientWidth,[a,b,c,d]=VW[view],h=Math.round(w*(d-c)/(b-a)),dp=devicePixelRatio||1;cv.width=w*dp;cv.height=h*dp;cv.style.height=h+"px";cx.setTransform(dp,0,0,dp,0,0);
-const X=l=>(l-a)/(b-a)*w,Y=la=>(d-la)/(d-c)*h;cx.fillStyle="#0f2231";cx.fillRect(0,0,w,h);
-cx.strokeStyle="#ffffff12";cx.lineWidth=1;const st=view?5:30;cx.beginPath();for(let l=Math.ceil(a/st)*st;l<=b;l+=st){cx.moveTo(X(l),0);cx.lineTo(X(l),h)}for(let la=Math.ceil(c/st)*st;la<=d;la+=st){cx.moveTo(0,Y(la));cx.lineTo(w,Y(la))}cx.stroke();
-if(land){cx.fillStyle="#27425a";cx.strokeStyle="#3d6082";cx.beginPath();for(const r of land){r.forEach((p,i)=>i?cx.lineTo(X(p[0]),Y(p[1])):cx.moveTo(X(p[0]),Y(p[1])));cx.closePath()}cx.fill("evenodd");cx.stroke()}
-const now=Date.now()+ofs.value*H,sk=sky(now),tb=tideBase(now);hits=[];
-for(const q of quakes){if(q.lon<a||q.lon>b||q.lat<c||q.lat>d)continue;const x=X(q.lon),y=Y(q.lat),r=Math.max(2.5,q.m*(view?3.2:1.6)),p=q.pr==null?.5:q.pr;
-cx.fillStyle=`hsla(${210-p*210},85%,58%,.6)`;cx.strokeStyle="#fff8";cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();cx.stroke();hits.push({x,y,r:r+3,q})}
-const col={Sun:"#f2b84b",Moon:"#e8eef3",Mer:"#b9a58a",Ven:"#e8c98a",Mar:"#e0694a",Jup:"#d9a77a",Sat:"#cdb98e"},sy={Sun:"☉",Moon:"☾",Mer:"Me",Ven:"Ve",Mar:"Ma",Jup:"Ju",Sat:"Sa"};
-cx.font="600 12px system-ui";cx.textAlign="center";cx.textBaseline="middle";
-for(const k in sk){const s=sk[k];if(s.lon<a||s.lon>b||s.lat<c||s.lat>d)continue;const big=k==="Sun"||k==="Moon",R=big?13:9;
-if(big){cx.fillStyle=col[k]+"33";cx.beginPath();cx.arc(X(s.lon),Y(s.lat),R+7,0,7);cx.fill()}
-cx.fillStyle=col[k];cx.beginPath();cx.arc(X(s.lon),Y(s.lat),R,0,7);cx.fill();cx.fillStyle="#0d1822";cx.font=(big?"16px":"600 10px")+" system-ui";cx.fillText(sy[k],X(s.lon),Y(s.lat)+(big?1:0))}
-return sk}
-function tideBase(){return 0}
-// ---- paneller / panels
-const $=id=>document.getElementById(id),ofs=$("ofs");
-function panels(sk,now){const i=index(sk);$("idx").textContent=i.a.toFixed(0)+"%";$("ib").style.width=i.a+"%";$("idxd").textContent=t().idxd(i.a,i.ph);
-let h=`<tr>${t().bt.map(x=>`<th>${x}</th>`).join("")}</tr>`;for(const k of["Sun","Moon","Mer","Ven","Mar","Jup","Sat"]){const r=sk[k].r,T=GM[k]/r**3/T0*100;
-h+=`<tr><td>${t().names[k]}</td><td>${k==="Moon"?Math.round(r).toLocaleString()+" km":(r/AU).toFixed(3)+" AU"}</td><td>${T>=.01?T.toFixed(1):T.toExponential(1)}%</td></tr>`}$("bt").innerHTML=h;
-$("clk").textContent=new Date(now).toLocaleString(lang==="tr"?"tr-TR":"en-GB",{timeZone:"UTC",dateStyle:"medium",timeStyle:"medium"})+" UTC"}
-function curve(now){const c=$("cur"),w=c.clientWidth,h=150,dp=devicePixelRatio||1;c.width=w*dp;c.height=h*dp;const g=c.getContext("2d");g.setTransform(dp,0,0,dp,0,0);const N=145,v=[];
-for(let k=0;k<N;k++){const m=now+(k-72)*H,s=sky(m);v.push(tide(CN.la,CN.lo,s.Moon,s.Sun))}const lo=Math.min(...v),hi=Math.max(...v),Xp=k=>k/(N-1)*(w-10)+5,Yp=y=>h-12-(y-lo)/(hi-lo||1)*(h-24);
-g.strokeStyle="#4aa3c9";g.lineWidth=2;g.beginPath();v.forEach((y,k)=>k?g.lineTo(Xp(k),Yp(y)):g.moveTo(Xp(k),Yp(y)));g.stroke();g.strokeStyle="#f2b84b";g.beginPath();g.moveTo(Xp(72),4);g.lineTo(Xp(72),h-4);g.stroke();$("curd").textContent=t().curd}
-// ---- istatistik / statistics
-function stats(){const mg=+$("mg").value;$("mgv").textContent="M"+mg.toFixed(1);const q=quakes.filter(x=>x.m>=mg),hc=$("his"),w=hc.clientWidth,dp=devicePixelRatio||1;hc.width=w*dp;hc.height=130*dp;const g=hc.getContext("2d");g.setTransform(dp,0,0,dp,0,0);
-const t0=Date.now()-7*864e5,tab=[];for(let k=0;k<=170;k++){const s=sky(t0+k*H);tab.push([s.Moon,s.Sun])}
-const F=(x,k)=>tide(x.lat,x.lon,tab[k][0],tab[k][1]);let ps=[];
-for(const x of q){const k=Math.min(170,Math.max(0,Math.round((x.t-t0)/H))),f=F(x,k);let b=0;const n=80;for(let j=0;j<n;j++)if(F(x,Math.floor(Math.random()*171))<f)b++;x.pr=b/n;ps.push(x.pr)}
-quakes.forEach(x=>{if(x.m<mg)x.pr=quakes.pr})
-if(ps.length<20){$("sd").textContent=t().few;g.clearRect(0,0,w,130);return}
-const n=ps.length,m=ps.reduce((a,b)=>a+b)/n,z=(m-.5)/(Math.sqrt(1/12/n)),bins=[0,0,0,0,0];ps.forEach(p=>bins[Math.min(4,Math.floor(p*5))]++);
-const mx=Math.max(...bins,n/5)*1.15;g.clearRect(0,0,w,130);bins.forEach((v,i)=>{const bw=(w-20)/5,hh=v/mx*100;g.fillStyle=`hsl(${210-i*52},70%,55%)`;g.fillRect(10+i*bw+4,115-hh,bw-8,hh);g.fillStyle="#dbe5ec";g.font="12px system-ui";g.textAlign="center";g.fillText(v,10+i*bw+bw/2,111-hh)});
-g.setLineDash([5,4]);g.strokeStyle="#f2b84b";g.beginPath();g.moveTo(8,115-n/5/mx*100);g.lineTo(w-8,115-n/5/mx*100);g.stroke();g.setLineDash([]);g.fillStyle="#8aa0b0";g.textAlign="left";g.fillText(t().hist,10,127);
-$("sd").innerHTML=t().sd(n,(m*100).toFixed(0),z.toFixed(1),Math.abs(z)<2.5?t().v0:t().v1)}
-function qlist(){cinfo();if(qState==="load"){$("ql").innerHTML="";$("st").textContent=t().loading;return}if(qState==="err"&&!quakes.length){$("ql").innerHTML="";$("st").textContent=t().err;return}
-const r=[...quakes].sort((a,b)=>b.t-a.t).slice(0,8);$("ql").innerHTML=`<tr>${t().ql.map(x=>`<th>${x}</th>`).join("")}</tr>`+r.map(x=>`<tr><td>${new Date(x.t).toLocaleTimeString(lang==="tr"?"tr-TR":"en-GB",{hour:"2-digit",minute:"2-digit"})}</td><td>${x.m.toFixed(1)}</td><td style="text-align:left;padding-left:10px">${x.reg}</td></tr>`).join("");$("st").textContent=t().st(quakes.length)}
-// ---- EMSC (sunucudaki mantık: bbox, ID tekrarını ele, eskiden yeniye)
-const seen=new Set(),box=()=>CN.s==null?"":`&minlat=${CN.s}&maxlat=${CN.n}&minlon=${CN.w}&maxlon=${CN.e}`;
-function ingest(fs){let add=false;for(const f of [...fs].reverse()){if(seen.has(f.id))continue;seen.add(f.id);const p=f.properties,[lon,lat]=f.geometry.coordinates;
-quakes.push({id:f.id,m:p.mag,lat,lon,d:Math.round(p.depth),t:Date.parse(p.time),reg:(p.flynn_region||"").toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())});add=true}return add}
-async function emsc(first){try{const st=new Date(Date.now()-7*864e5).toISOString().slice(0,19),
+function tide(lat,lon,m,s){const g=(q,T)=>{const c=S(lat*D)*S(q.lat*D)+C(lat*D)*C(q.lat*D)*C((lon-q.lon)*D);return T*(3*c*c-1)/2};return g(m,(384400/m.r)**3)+g(s,.459*(AU/s.r)**3)}
+function index(sk){const Tm=(384400/sk.Moon.r)**3,Ts=.459*(AU/sk.Sun.r)**3,psi=sk.Moon.el-sk.Sun.el,p=((psi/D)%360+360)%360;
+return{a:Math.round(Math.sqrt(Tm*Tm+Ts*Ts+2*Tm*Ts*C(2*psi))/1.73*100),ph:Math.round(p/45)%8}}
+const cls=a=>a<50?0:a<70?1:2;
+/* ---------- durum / state ---------- */
+let lang=/^tr/i.test(navigator.language)?"tr":"en",CN=CT[0],tab="map",map,ready=0,mk={},cur=[],quakes=[],qState="load",ST={n:0},SK=sky(Date.now()),FL={tide:1,eq:1,bd:1,ng:1,mg:0};
+const seen=new Set(),T=()=>TX[lang],OF=()=>Date.now()+ +$("ofs").value*H;
+const ll=(la,lo)=>Math.abs(la).toFixed(1)+"°"+(la>=0?"N":"S")+" "+Math.abs(lo).toFixed(1)+"°"+(lo>=0?"E":"W");
+const ago=ts=>{const m=Math.round((Date.now()-ts)/6e4);return m<60?(lang==="tr"?m+" dk önce":m+" min ago"):m<1440?(lang==="tr"?Math.round(m/60)+" sa önce":Math.round(m/60)+" h ago"):(lang==="tr"?Math.round(m/1440)+" gün önce":Math.round(m/1440)+" d ago")};
+const dist=(k,r)=>k==="Moon"?Math.round(r).toLocaleString()+" km":(r/1e6).toFixed(0)+(lang==="tr"?" milyon km":" million km");
+const rel=(k,r)=>{const v=GM[k]/r**3/T0*100;return v>=.01?v.toFixed(1):v.toExponential(1)};
+/* ---------- istatistik / statistics ---------- */
+let TB=[],tab0=0;
+function buildTab(){tab0=Date.now()-8*864e5;TB=[];for(let k=0;k<=216;k++){const s=sky(tab0+k*H);TB.push([s.Moon,s.Sun])}}
+function prOf(x){if(!tab0||Date.now()-tab0>9*864e5)buildTab();const g=j=>tide(x.lat,x.lon,TB[j][0],TB[j][1]),f0=g(Math.min(216,Math.max(0,Math.round((x.t-tab0)/H))));let b=0;for(let j=0;j<80;j++)if(g(Math.floor(Math.random()*217))<f0)b++;return b/80}
+function calc(){quakes.forEach(x=>{if(x.pr==null)x.pr=prOf(x)});const q=quakes.filter(x=>x.m>=FL.mg),n=q.length;ST={n,all:quakes.length};
+if(n<20)return;const m=q.reduce((a,x)=>a+x.pr,0)/n,bins=[0,0,0,0,0];q.forEach(x=>bins[Math.min(4,Math.floor(x.pr*5))]++);ST.m=m;ST.z=(m-.5)/Math.sqrt(1/12/n);ST.bins=bins}
+const verdict=()=>ST.n<20?0:Math.abs(ST.z)<2.5?1:2;
+/* ---------- EMSC (sunucudaki mantık) ---------- */
+const box=()=>CN.s==null?"":`&minlat=${CN.s}&maxlat=${CN.n}&minlon=${CN.w}&maxlon=${CN.e}`;
+function ingest(fs){let add=false;for(const x of[...fs].reverse()){if(seen.has(x.id))continue;seen.add(x.id);const p=x.properties,[lon,lat]=x.geometry.coordinates;
+quakes.push({id:x.id,m:p.mag,lat,lon,d:Math.round(p.depth),t:Date.parse(p.time),reg:(p.flynn_region||"").toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())});add=true}return add}
+async function loadQ(first){try{const st=new Date(Date.now()-7*864e5).toISOString().slice(0,19),
 u=first?`https://www.seismicportal.eu/fdsnws/event/1/query?format=json&limit=1000&minmag=${CN.mm}&starttime=${st}${box()}`:`https://www.seismicportal.eu/fdsnws/event/1/query?format=json&limit=10&minmag=${CN.mm}${box()}`;
-const my=CN,r=await fetch(u),j=await r.json();if(my!==CN)return;qState="ok";if(ingest(j.features||[])||first){quakes=quakes.filter(x=>x.t>Date.now()-7*864e5);stats();qlist();draw()}}catch(e){qState="err";qlist()}}
-// ---- arayüz / UI
-function text(){document.documentElement.lang=lang;const T=t();$("ttl").innerHTML='TDB HARMONY<sup class="tm">TM</sup>';$("ttl").setAttribute("aria-label","TDB HARMONY");document.title="TDB HARMONY";$("lg").textContent=T.lg;$("vw").textContent=T.vw[view?0:1];$("lofs").textContent=T.lofs;$("rst").textContent=T.rst;
-["h1","h2","h3","h4","h5","lmg"].forEach(k=>$(k).textContent=T[k]);$("wn").textContent=T.wn;guideText()}
-function tick(){const now=Date.now()+ +ofs.value*H;panels(draw(),now);curve(now)}
-$("lg").onclick=()=>{lang=lang==="tr"?"en":"tr";text();qlist();stats();tick()};
-$("vw").onclick=()=>{view=1-view;text();tick()};$("rst").onclick=()=>{ofs.value=0;tick()};ofs.oninput=tick;$("mg").oninput=()=>{stats();draw()};
-cv.onmousemove=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,h=hits.find(k=>Math.hypot(k.x-x,k.y-y)<k.r),tp=$("tip");
-if(h){tp.style.display="block";tp.style.left=Math.min(x+12,r.width-200)+"px";tp.style.top=y+12+"px";tp.innerHTML=t().tipq(h.q.m.toFixed(1),h.q.d,h.q.reg,h.q.pr==null?"-":Math.round(h.q.pr*100))}else tp.style.display="none"};
-addEventListener("resize",()=>{tick();stats()});
-$("cn").onchange=e=>pick(+e.target.value);view=1;fitView();text();loadLand();tick();qlist();emsc(true);setInterval(()=>emsc(false),15000);setInterval(()=>{if(+ofs.value===0)tick()},1000);setInterval(()=>{stats();qlist()},60000);
+const my=CN,r=await fetch(u),j=await r.json();if(my!==CN)return;qState="ok";if(ingest(j.features||[])||first){quakes=quakes.filter(x=>x.t>Date.now()-7*864e5);calc();paint();render()}}catch(e){qState="err";render()}}
+/* ---------- harita / map ---------- */
+const BM={Sun:["☉","#ffe9a8",30],Moon:["☾","#dfe6f5",26],Mer:["Me","#b8aa95",18],Ven:["Ve","#e8d3a0",18],Mar:["Ma","#e08a70",18],Jup:["Ju","#d9b08c",21],Sat:["Sa","#cfc09a",21]};
+function grid(sk){const fs=[];for(let la=-84;la<84;la+=6)for(let lo=-180;lo<180;lo+=6)fs.push({type:"Feature",properties:{f:+tide(la+3,lo+3,sk.Moon,sk.Sun).toFixed(2)},geometry:{type:"Polygon",coordinates:[[[lo,la],[lo+6,la],[lo+6,la+6],[lo,la+6],[lo,la]]]}});return{type:"FeatureCollection",features:fs}}
+function night(sk){const sl=sk.Sun.lat*D||1e-3,p=[];for(let lo=-180;lo<=180;lo+=3)p.push([lo,Math.atan(-C((lo-sk.Sun.lon)*D)/Math.tan(sl))/D]);const pole=sk.Sun.lat>=0?-85:85;return{type:"FeatureCollection",features:[{type:"Feature",properties:{},geometry:{type:"Polygon",coordinates:[[...p,[180,pole],[-180,pole],p[0]]]}}]}}
+function initMap(){
+if(!window.maplibregl){$("map").innerHTML='<p class="mu" style="padding:20px">'+T().nomap+'</p>';return}
+map=new maplibregl.Map({container:"map",style:"https://tiles.openfreemap.org/styles/dark",center:[35,39],zoom:4,minZoom:1,maxZoom:10,attributionControl:false,dragRotate:false});
+map.touchZoomRotate.disableRotation();
+map.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:"© OpenFreeMap © OpenMapTiles, © OpenStreetMap"}));
+map.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");
+if(window.ResizeObserver)new ResizeObserver(()=>map.resize()).observe($("map"));
+map.on("load",()=>{const E={type:"FeatureCollection",features:[]},fs=map.getStyle().layers.find(l=>l.type==="symbol"),b=fs&&fs.id;
+["tide","night","eq"].forEach(s=>map.addSource(s,{type:"geojson",data:E}));
+map.addLayer({id:"tide",type:"fill",source:"tide",paint:{"fill-color":["interpolate",["linear"],["get","f"],-.8,"#1e3a7a",0,"#5b8def",.7,"#b8c4e0",1.1,"#ff8a5c",1.7,"#ff6a33"],"fill-opacity":.42,"fill-antialias":false}},b);
+map.addLayer({id:"night",type:"fill",source:"night",paint:{"fill-color":"#000","fill-opacity":.38}},b);
+map.addLayer({id:"eq",type:"circle",source:"eq",paint:{"circle-radius":["interpolate",["linear"],["get","m"],2,3,4,8,6,18],"circle-color":["get","c"],"circle-opacity":.9,"circle-stroke-color":"#fff","circle-stroke-width":1}});
+map.on("click","eq",ev=>{const q=cur[ev.features[0].properties.i];if(q)showQ(q)});
+map.on("mouseenter","eq",()=>map.getCanvas().style.cursor="pointer");map.on("mouseleave","eq",()=>map.getCanvas().style.cursor="");
+for(const k in BM){const el=document.createElement("div"),m=BM[k];el.className="bd";el.textContent=m[0];el.title=T().bn[k];
+el.style.cssText=`width:${m[2]}px;height:${m[2]}px;background:${m[1]};font-size:${k==="Sun"||k==="Moon"?16:10}px;`+(k==="Sun"?"box-shadow:0 0 18px 6px #ffe9a866":k==="Moon"?"box-shadow:0 0 14px 3px #dfe6f555":"");
+el.onclick=e=>{e.stopPropagation();showB(k)};mk[k]=new maplibregl.Marker({element:el}).setLngLat([0,0]).addTo(map)}
+ready=1;fit();paint()})}
+function fit(){if(!map||!ready)return;CN.s==null?map.jumpTo({center:[15,25],zoom:1.3}):map.fitBounds([[CN.w,CN.s],[CN.e,CN.n]],{padding:30,duration:700,maxZoom:7})}
+function paint(){if(!map||!ready)return;const ms=OF(),vis=(l,v)=>map.setLayoutProperty(l,"visibility",v?"visible":"none");
+map.getSource("tide").setData(grid(SK));map.getSource("night").setData(night(SK));
+cur=quakes.filter(x=>x.m>=FL.mg);
+map.getSource("eq").setData({type:"FeatureCollection",features:cur.map((x,i)=>({type:"Feature",properties:{i,m:x.m,c:x.pr==null?"#9aa3b5":CL[x.pr<.33?0:x.pr<.67?1:2]},geometry:{type:"Point",coordinates:[x.lon,x.lat]}}))});
+vis("tide",FL.tide);vis("night",FL.ng);vis("eq",FL.eq);for(const k in mk){mk[k].setLngLat([SK[k].lon,SK[k].lat]);mk[k].getElement().style.display=FL.bd?"":"none"}}
+function showQ(q){const c=q.pr==null?-1:q.pr<.33?0:q.pr<.67?1:2;
+$("dk").innerHTML=`<button class="x" aria-label="×">✕</button><b style="font-size:17px">M${q.m.toFixed(1)}</b> <span class="mu">· ${q.d} ${T().depth} · ${ago(q.t)}</span><div>${q.reg}</div><p style="margin-top:8px"><span class="mu">${T().qd}:</span> <b style="color:${c<0?"#9aa3b5":CL[c]}">${c<0?T().unk:T().cls[c]}</b>${c<0?"":`<br><span class="mu">${f(T().qr,Math.round(q.pr*100))}</span>`}</p><button id="gm" style="margin-top:8px">${T().goMe}</button>`;$("dk").classList.add("on");$("gm").onclick=()=>setTab("me");if(map)map.easeTo({center:[q.lon,q.lat]})}
+function showB(k){const s=SK[k],t=T();$("dk").innerHTML=`<button class="x" aria-label="×">✕</button><b style="font-size:17px">${t.bn[k]}</b><p class="mu" style="margin-top:4px">${f(t.bs,ll(s.lat,s.lon))}<br>${f(t.bdist,dist(k,s.r))}</p><p style="margin-top:6px">${k==="Moon"?t.bm:k==="Sun"?t.bsn:f(t.bp,rel(k,s.r))}</p>`;$("dk").classList.add("on")}
+/* ---------- arayüz / UI ---------- */
+function hero(){const t=T(),i=index(SK),c=cls(i.a),v=verdict();
+$("c1").innerHTML=`<small>${t.c1}</small><b style="color:${CL[c]}">${t.cls[c]} · %${i.a}</b><span>${t.ph[i.ph]}. ${t.cl1[c]}</span>`;
+$("c2").innerHTML=`<small>${t.c2}</small><b>${t.vd[v]}</b><span>${qState==="err"?t.err:qState==="load"?t.loading:f(t.c2s,ST.all||0)}</span>`}
+function chips(){const t=T(),k=["tide","eq","bd","ng"];$("chips").innerHTML=k.map((x,i)=>`<button class="ch${FL[x]?" on":""}" data-k="${x}">${t.ch[i]}</button>`).join("");
+$("lg").innerHTML=`<div>${t.lgq}</div><div class="bar"></div><div><span>${t.lgw}</span><span>${t.lgs}</span></div>`;
+$("hint").innerHTML=t.hint+`<br><button id="hok">${t.ok}</button>`;$("hint").style.display=LS.get("hm_seen")?"none":"block";
+const h=$("hok");if(h)h.onclick=()=>{LS.set("hm_seen","1");$("hint").style.display="none"}}
+function drawCurve(){const c=$("cur");if(!c)return;const w=c.clientWidth,h=140,dp=devicePixelRatio||1;c.width=w*dp;c.height=h*dp;const g=c.getContext("2d");g.setTransform(dp,0,0,dp,0,0);
+const N=145,v=[],ms=OF(),la=CN.la||0,lo=CN.lo||0;for(let k=0;k<N;k++){const s=sky(ms+(k-72)*H);v.push(tide(la,lo,s.Moon,s.Sun))}
+const lo2=Math.min(...v),hi=Math.max(...v),X=k=>k/(N-1)*(w-10)+5,Y=y=>h-10-(y-lo2)/(hi-lo2||1)*(h-20);
+g.strokeStyle="#6c9bff";g.lineWidth=2;g.beginPath();v.forEach((y,k)=>k?g.lineTo(X(k),Y(y)):g.moveTo(X(k),Y(y)));g.stroke();g.strokeStyle="#ffe9a8";g.beginPath();g.moveTo(X(72),4);g.lineTo(X(72),h-4);g.stroke()}
+function peaks(){const out=[],a=[],ms=OF();for(let k=0;k<=124;k++)a.push(index(sky(ms+k*6*H)).a);
+for(let k=1;k<124&&out.length<3;k++)if(a[k]>a[k-1]&&a[k]>=a[k+1]&&a[k]>=72)out.push([ms+k*6*H,a[k],index(sky(ms+k*6*H)).ph]);return out}
+function renderSk(){const t=T(),P=peaks(),loc=lang==="tr"?"tr-TR":"en-GB";
+$("v-sk").innerHTML=`<div class="cd"><h3>${t.sk1}</h3><p>${t.sk1d}</p><table>${P.map(p=>`<tr><td>${new Date(p[0]).toLocaleDateString(loc,{weekday:"long",day:"numeric",month:"long"})}</td><td>${t.ph[p[2]]}</td><td>%${p[1]}</td></tr>`).join("")}</table></div>
+<div class="cd"><h3>${f(t.sk2,lang==="tr"?CN.tr:CN.en)}</h3><canvas id="cur" height="140"></canvas><p>${t.sk2d}</p></div>
+<div class="cd"><h3>${t.sk3}</h3><p>${t.sk3d}</p><table><tr>${t.cols.map(c=>`<th>${c}</th>`).join("")}</tr>${["Sun","Moon","Mer","Ven","Mar","Jup","Sat"].map(k=>`<tr><td>${t.bn[k]}</td><td>${dist(k,SK[k].r)}</td><td>%${rel(k,SK[k].r)}</td></tr>`).join("")}</table></div>`;drawCurve()}
+function renderMe(){const t=T(),v=verdict(),q=quakes,n=q.length,nm=lang==="tr"?CN.tr:CN.en;
+let h=`<div class="cd"><h3>${t.me1}</h3><div class="vd">${t.vd[v]}</div><p>${v===0?f(t.mfew,ST.n):v===1?t.mnone:t.mdiff}</p><div class="pg"><i style="width:${Math.min(100,ST.n/20*100)}%"></i></div>${v?`<p>${f(t.mst,Math.round(ST.m*100),ST.z.toFixed(1))}</p>`:""}</div>`;
+h+=`<div class="cd"><h3>${t.mmg}</h3><div class="rw">${[0,3,4,5].map((m,i)=>`<button class="ch${FL.mg===m?" on":""}" data-m="${m}">${t.mgl[i]}</button>`).join("")}</div>`+(v?`<h3 style="margin-top:12px">${t.mch}</h3><canvas id="his" height="150"></canvas><p>${t.mchd}</p>`:"")+`</div>`;
+h+=`<div class="cd"><h3>${t.mhow}</h3><p>${t.mhowt}</p></div>`;
+const mx=q.reduce((a,b)=>b.m>a.m?b:a,{m:0,reg:""});
+h+=`<div class="cd"><h3>${f(t.about,nm)}</h3><p>${lang==="tr"?CN.nt:CN.ne}</p>`+(n?`<table><tr><td>${t.ar[0]}</td><td>${n}</td></tr><tr><td>${t.ar[1]}</td><td>${(n/7).toFixed(1)}</td></tr><tr><td>${t.ar[2]}</td><td>${q.filter(x=>x.m>=4).length}</td></tr><tr><td>${t.ar[3]}</td><td>M${mx.m.toFixed(1)}</td></tr><tr><td>${t.ar[4]}</td><td>${Math.round(q.reduce((a,x)=>a+x.d,0)/n)} km</td></tr></table>`:`<p>${qState==="err"?t.err:qState==="load"?t.loading:t.nodata}</p>`)+`</div>`;
+$("v-me").innerHTML=h;
+if(v){const c=$("his"),w=c.clientWidth,dp=devicePixelRatio||1;c.width=w*dp;c.height=150*dp;const g=c.getContext("2d");g.setTransform(dp,0,0,dp,0,0);const B=ST.bins,mx2=Math.max(...B,ST.n/5)*1.2,bw=(w-10)/5,col=["#5b8def","#8aa6e8","#b8c4e0","#ffb08a","#ff8a5c"];
+B.forEach((x,i)=>{const hh=x/mx2*100;g.fillStyle=col[i];g.fillRect(5+i*bw+5,118-hh,bw-10,hh);g.fillStyle="#eef0f4";g.font="12px Roboto,sans-serif";g.textAlign="center";g.fillText(x,5+i*bw+bw/2,113-hh);g.fillStyle="#9aa3b5";g.font="11px Roboto,sans-serif";g.fillText(t.mbins[i],5+i*bw+bw/2,142)});
+g.setLineDash([5,4]);g.strokeStyle="#ffe9a8";g.beginPath();g.moveTo(5,118-ST.n/5/mx2*100);g.lineTo(w-5,118-ST.n/5/mx2*100);g.stroke()}}
+function renderGd(){const t=T();$("v-gd").innerHTML=`<div class="cd"><h3>${t.g1}</h3><p>${t.g1t}</p></div><div class="cd"><h3>${t.g2}</h3><p>${t.g2t}</p></div><div class="cd"><h3>${t.g3}</h3><ol>${t.g3l.map(x=>`<li>${x}</li>`).join("")}</ol></div><div class="cd"><h3>${t.g4}</h3><dl>${t.g4l.map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join("")}</dl></div><div class="cd"><h3>${t.g5}</h3><dl>${t.g5l.map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join("")}</dl></div><div class="cd"><p>${t.g6}</p></div>`}
+function render(){hero();if(tab==="me")renderMe();if(tab==="sk")renderSk()}
+function setTab(v){tab=v;["map","sk","me","gd"].forEach(x=>$("v-"+x).classList.toggle("on",x===v));[...$("tabs").children].forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+if(v==="map"&&map)setTimeout(()=>map.resize(),50);if(v==="gd")renderGd();render()}
+function labels(){const t=T();$("logo").innerHTML='TDB HARMONY<sup class="tmk">TM</sup>';$("lgb").textContent=lang==="tr"?"EN":"TR";document.documentElement.lang=lang;
+$("tabs").innerHTML=["map","sk","me","gd"].map((x,i)=>`<button data-v="${x}" class="${tab===x?"on":""}">${t.tabs[i]}</button>`).join("");$("rst").textContent=t.now;
+$("cn").innerHTML=CT.map((c,i)=>`<option value="${i}">${c[lang]}</option>`).join("");$("cn").value=CT.indexOf(CN);chips();if(tab==="gd")renderGd()}
+function clock(){const o=+$("ofs").value;$("clk").textContent=o===0?T().now:new Date(OF()).toLocaleString(lang==="tr"?"tr-TR":"en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}
+function tick(){SK=sky(OF());clock();hero();paint();if(tab==="sk")renderSk()}
+function pick(i){CN=CT[i];CN.la=CN.s==null?0:(CN.s+CN.n)/2;CN.lo=CN.s==null?0:(CN.w+CN.e)/2;quakes=[];seen.clear();qState="load";ST={n:0};FL.mg=0;fit();render();paint();loadQ(true)}
+/* ---------- olaylar / events ---------- */
+$("cn").onchange=e=>pick(+e.target.value);
+$("lgb").onclick=()=>{lang=lang==="tr"?"en":"tr";labels();render();clock();if(map&&ready)for(const k in mk)mk[k].getElement().title=T().bn[k]};
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(b)setTab(b.dataset.v)};
+$("chips").onclick=e=>{const b=e.target.closest(".ch");if(!b)return;FL[b.dataset.k]=FL[b.dataset.k]?0:1;chips();paint()};
+$("v-me").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;FL.mg=+b.dataset.m;calc();paint();render()};
+$("c1").onclick=()=>setTab("sk");$("c2").onclick=()=>setTab("me");
+$("dk").onclick=e=>{if(e.target.closest(".x"))$("dk").classList.remove("on")};
+$("rst").onclick=()=>{$("ofs").value=0;tick()};
+let pnd=0;$("ofs").oninput=()=>{if(!pnd){pnd=1;requestAnimationFrame(()=>{pnd=0;tick()})}};
+addEventListener("resize",()=>{if(tab==="me")renderMe();if(tab==="sk")drawCurve()});
+CN.la=(CN.s+CN.n)/2;CN.lo=(CN.w+CN.e)/2;
+labels();clock();hero();initMap();loadQ(true);
+setInterval(()=>loadQ(false),15000);setInterval(()=>{if(+$("ofs").value===0)tick();else clock()},5000);
 </script></body></html>
