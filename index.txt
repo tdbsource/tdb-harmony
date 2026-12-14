@@ -1,0 +1,2353 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Source X</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="TDB Source">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0a;--bg2:#050505;
+  --card:rgba(255,255,255,0.08);--card-hover:rgba(255,255,255,0.14);
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.13);
+  --text:#f0f1f4;--text2:#b8bcc8;--text3:#84899a;
+  --red:#c0392b;--red2:#d94030;
+  --redsft:rgba(192,57,43,0.18);--orangesft:rgba(184,90,8,0.18);--greensft:rgba(26,122,72,0.18);
+  --orange:#c46a10;--green:#22a05a;
+  --shadow-sm:0 2px 8px rgba(0,0,0,0.35);--shadow-lg:0 16px 48px rgba(0,0,0,0.55);
+}
+html,body{height:100%;font-family:'Syne',sans-serif;background:#000;color:var(--text);overflow:hidden}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");opacity:.7}
+
+/* TICKER */
+.ticker{position:relative;z-index:100;height:34px;background:rgba(8,8,8,0.97);border-bottom:1px solid var(--border2);display:flex;align-items:center;overflow:hidden;flex-shrink:0;backdrop-filter:blur(12px)}
+.ticker::after{content:'';position:absolute;right:0;top:0;bottom:0;width:64px;background:linear-gradient(90deg,transparent,rgba(8,8,8,0.97));pointer-events:none;z-index:2}
+.t-label{padding:0 14px;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:500;letter-spacing:.18em;color:#111;text-transform:uppercase;white-space:nowrap;border-right:1px solid rgba(212,175,55,.25);height:100%;display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#f4d97a 0%,#d4af37 50%,#b8860b 100%);flex-shrink:0}
+.t-dot{width:5px;height:5px;border-radius:50%;background:#111;animation:blink 1.4s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.t-wrap{overflow:hidden;flex:1}
+.t-track{display:flex;white-space:nowrap;will-change:transform}
+.t-item{display:inline-flex;align-items:center;gap:9px;padding:0 22px;font-family:'JetBrains Mono',monospace;font-size:10px;color:#e8e8e8;border-right:1px solid var(--border)}
+.t-mag{font-weight:700;color:#e03535}.t-mag.h{color:var(--red2)}.t-mag.m{color:var(--orange)}.t-mag.l{color:var(--text3)}
+@keyframes scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* HEADER */
+.header{display:flex;align-items:center;justify-content:space-between;padding:0 28px;height:56px;background:rgba(8,8,8,0.97);border-bottom:1px solid var(--border2);flex-shrink:0;position:relative;z-index:50;backdrop-filter:blur(20px)}
+.logo{display:flex;flex-direction:column;align-items:flex-start;gap:0px}
+.logo-name{font-size:14px;font-weight:800;letter-spacing:-.02em;background:linear-gradient(135deg,#fdf6b2 0%,#e8c766 22%,#c9971f 45%,#f7e29a 60%,#a9781a 80%,#f4d97a 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 1px 1px rgba(0,0,0,0.4))}
+.logo-name-white{color:#fff;-webkit-text-fill-color:#fff;}
+.logo-gen{font-family:'JetBrains Mono',monospace;font-size:8px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;background:linear-gradient(90deg,#7c3aed,#1a1a2e);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;display:block;margin-top:1px}
+
+.hissettim-btn:hover{opacity:.88}
+.hissettim-btn:disabled{opacity:.45;cursor:not-allowed}
+.hissettim-btn.sent{background:linear-gradient(135deg,#1a9a52,#15803d)}
+
+@keyframes uyariblink{0%,100%{opacity:1}50%{opacity:.35}}
+
+.tdb-btn{display:inline-flex;align-items:center;gap:6px;margin-left:14px;padding:5px 12px;background:#000;color:#fff;border-radius:20px;border:1.5px solid rgba(255,255,255,0.15);font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.06em;text-decoration:none;cursor:pointer;animation:tdb-pulse 2.4s ease-in-out infinite;flex-shrink:0}
+.tdb-btn:hover{background:#111;border-color:rgba(255,255,255,.35)}
+@keyframes tdb-pulse{0%,100%{opacity:1}50%{opacity:.55}}
+.h-stats{display:flex;align-items:center;gap:4px}
+.hstat{display:flex;flex-direction:column;align-items:flex-end;padding:5px 13px;border-radius:8px;cursor:pointer;border:1px solid transparent;transition:all .18s ease;position:relative}
+.hstat:hover,.hstat.active{background:rgba(212,175,55,.1);border-color:rgba(212,175,55,.3);box-shadow:var(--shadow-sm)}
+.hstat-lbl{font-family:'JetBrains Mono',monospace;font-size:8px;color:#c9a54a;text-transform:uppercase;letter-spacing:.12em;margin-bottom:2px}
+.hstat-val{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:500;color:var(--text)}
+.hstat-val.live{color:var(--red2);display:flex;align-items:center;gap:5px}
+.live-ring{width:9px;height:9px;border-radius:50%;background:#e03535;box-shadow:0 0 10px #e03535,0 0 20px rgba(224,53,53,0.5);animation:pulse-ring 1.4s ease-in-out infinite}
+@keyframes pulse-ring{0%,100%{opacity:1;box-shadow:0 0 6px var(--red2)}50%{opacity:.4;box-shadow:0 0 2px var(--red2)}}
+.h-div{width:1px;height:26px;background:var(--border2);margin:0 2px}
+.hdrop{position:absolute;top:calc(100% + 8px);right:0;min-width:270px;max-height:70vh;overflow-y:auto;overflow-x:hidden;background:rgba(18,19,22,.97);backdrop-filter:blur(24px);border:1px solid rgba(212,175,55,.25);border-radius:12px;box-shadow:var(--shadow-lg);opacity:0;transform:translateY(-6px) scale(.97);pointer-events:none;transition:all .2s cubic-bezier(.4,0,.2,1);z-index:500}
+.hdrop::-webkit-scrollbar{width:4px}
+.hdrop::-webkit-scrollbar-thumb{background:rgba(212,175,55,.3);border-radius:2px}
+.hdrop.open{opacity:1;transform:translateY(0) scale(1);pointer-events:all}
+.hdrop-title{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.14em;color:#c9a54a;padding:10px 14px 8px;border-bottom:1px solid var(--border)}
+.ditem{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--border);transition:background .12s}
+.ditem:last-child{border-bottom:none}.ditem:hover{background:rgba(212,175,55,.08)}
+.dmag{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;width:38px;flex-shrink:0}
+.dmag.h{color:var(--red2)}.dmag.m{color:var(--orange)}.dmag.l{color:var(--text3)}
+.dinfo{flex:1;min-width:0}
+.dloc{font-size:11.5px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dtime{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text3);margin-top:1px}
+.ddepth{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3);flex-shrink:0}
+
+/* LAYOUT */
+.app{display:flex;flex-direction:column;height:100vh;position:relative;z-index:1;background:#000;box-sizing:border-box;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);}
+.body{display:flex;flex:1;overflow:hidden;position:relative}
+
+/* MAP AREA */
+.map-area{flex:1;position:relative;overflow-y:auto;overflow-x:hidden;background:linear-gradient(160deg,#141518 0%,#1a1c20 50%,#111214 100%);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:10px 12px;gap:0;-webkit-overflow-scrolling:touch;}
+.map-area::before{content:'';position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(0,0,0,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.04) 1px,transparent 1px);background-size:44px 44px}
+
+/* REGIONS GRID */
+.regions{position:relative;z-index:1;width:100%;max-width:900px;display:flex;flex-direction:column;gap:4px;}
+.region-card{display:flex;flex-direction:column;background:rgba(255,255,255,0.06);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,0.1);box-shadow:0 2px 12px rgba(0,0,0,0.3);}
+.region-card:last-child{border-bottom:none;}
+.region-card.animating{backdrop-filter:none;-webkit-backdrop-filter:none;}
+.region-card.open .r-arrow{transform:rotate(180deg);}
+.region-card:hover{box-shadow:0 8px 28px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.8)}
+.region-card::-webkit-scrollbar{width:3px}
+.region-card::-webkit-scrollbar-thumb{background:rgba(0,0,0,.12);border-radius:2px}
+.region-title{font-family:'Syne',sans-serif;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;padding:10px 14px;border-bottom:0px;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;user-select:none;touch-action:manipulation;}
+.region-title-txt{background:linear-gradient(135deg,#fdf6b2 0%,#e8c766 22%,#c9971f 45%,#f7e29a 60%,#a9781a 80%,#f4d97a 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.prov-wrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.4,0,.2,1);}
+.region-card.open .prov-wrap{grid-template-rows:1fr;}
+.prov-wrap-inner{overflow:hidden;min-height:0;}
+.prov-list{display:flex;flex-wrap:wrap;gap:4px;padding:8px 10px 10px;}
+.prov-section-header{flex-basis:100%;position:static !important;margin-top:6px !important;}
+.akdeniz-header{font-family:'Syne',sans-serif;font-size:7.5px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--text);padding:6px 8px 4px;border-bottom:1px solid rgba(255,255,255,0.1);border-top:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.06);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);text-align:center;margin-top:2px;width:100%;}
+.prov-pill.new-quake{animation:newquake 0.6s ease-in-out infinite}
+@keyframes newquake{0%,100%{outline:2px solid #e03535;outline-offset:2px;box-shadow:0 0 8px #e03535}50%{outline:2px solid transparent;box-shadow:none}}
+.prov-pill{display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:20px;background:linear-gradient(135deg,#f4d97a 0%,#d4af37 30%,#b8860b 55%,#e8c766 80%,#c9971f 100%);border:1.5px solid #111;cursor:pointer;transition:all .15s ease;box-shadow:0 1px 3px rgba(0,0,0,.25);}
+.prov-pill:hover{filter:brightness(1.08);border-color:#000;transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.r-btn{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:.08em;padding:4px 10px;border-radius:5px;border:1px solid rgba(0,0,0,0.15);cursor:pointer;flex-shrink:0;transition:all .2s ease;}
+.r-btn.open{background:rgba(220,40,40,0.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#b91c1c;border:1px solid #d4af37;}
+.r-btn.closed{background:rgba(22,163,74,0.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#15803d;border:1px solid #d4af37;}
+.prov-pill.active{border-color:var(--red2);box-shadow:0 0 0 2px rgba(192,57,43,.25)}
+.prov-name{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:0;color:#000;white-space:nowrap;}
+.prov-pill.active .prov-name{color:#000;}
+.rdot{width:9px;height:9px;border-radius:50%;flex-shrink:0;background:#f5f5f5;border:1.5px solid #111;}
+.rdot.high{background:#e03535;box-shadow:0 0 8px rgba(224,53,53,.7)}
+.rdot.mid{background:#f0a500;box-shadow:0 0 8px rgba(240,165,0,.8)}
+.rdot.low{background:#1a9a52;box-shadow:0 0 8px rgba(26,154,82,.6)}
+
+/* SIDE PANEL */
+.panel{width:365px;flex-shrink:0;background:rgba(24,25,28,.97);backdrop-filter:blur(28px);border-left:1px solid var(--border2);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .38s cubic-bezier(.4,0,.2,1);overflow:hidden;position:relative;z-index:20;box-shadow:-8px 0 32px rgba(0,0,0,.4)}
+.panel.open{transform:translateX(0)}
+.p-head{padding:12px 16px 10px;border-bottom:1px solid var(--border);flex-shrink:0}
+.p-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px}
+.p-city{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1;background:linear-gradient(135deg,#fdf6b2 0%,#e8c766 22%,#c9971f 45%,#f7e29a 60%,#a9781a 80%,#f4d97a 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 1px 1px rgba(0,0,0,0.5))}
+.p-close{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid var(--border2);cursor:pointer;color:var(--text2);font-size:12px;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+.p-close:hover{background:rgba(0,0,0,.11);color:var(--text)}
+.ai-block{background:rgba(14,14,16,.6);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:13px 13px 13px 17px;position:relative;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.04);flex-shrink:0;}
+.ai-block::before{content:'';position:absolute;top:0;left:0;width:2px;height:100%;background:linear-gradient(180deg,#f4d97a,#b8860b)}
+.ai-tag{display:flex;align-items:center;gap:7px;margin-bottom:8px}
+.ai-ico{width:16px;height:16px;background:var(--red);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;flex-shrink:0}
+.ai-tag-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#111;background:linear-gradient(135deg,#f4d97a,#d4af37 50%,#b8860b);padding:3px 8px;border-radius:5px;}
+.ai-txt{font-size:12px;line-height:1.7;color:#f2f2f2;max-height:110px;overflow-y:auto;flex-shrink:0;}
+.ai-loading{display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text3)}
+.ai-spinner{width:12px;height:12px;border:2px solid var(--border2);border-top-color:var(--red2);border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.risk-pill{display:inline-flex;align-items:center;gap:5px;margin-top:9px;padding:3px 10px;border-radius:20px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500}
+.risk-pill.high{background:var(--redsft);color:var(--red2);border:1px solid rgba(192,57,43,.2)}
+.risk-pill.mid{background:var(--orangesft);color:var(--orange);border:1px solid rgba(184,90,8,.2)}
+.risk-pill.low{background:var(--greensft);color:var(--green);border:1px solid rgba(26,122,72,.2)}
+.tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;padding:0 20px}
+.tab{padding:11px 0;margin-right:20px;font-size:11.5px;font-weight:700;color:#c9a54a;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;letter-spacing:.03em}
+.tab.active{color:#f4d97a;border-bottom-color:#d4af37}
+.tcont{display:none;padding:14px 20px;flex:1;overflow-y:auto;min-height:0;}
+.tcont.active{display:block}
+.tcont::-webkit-scrollbar{width:3px}
+.tcont::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.sec-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sec-title{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.14em;color:#c9a54a}
+.sec-cnt{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--red2)}
+.chart-wrap{margin-bottom:18px}
+.chart-bars{display:flex;align-items:flex-end;gap:4px;height:48px}
+.cbar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;justify-content:flex-end}
+.cbar{width:100%;border-radius:3px 3px 0 0;background:rgba(0,0,0,.08)}
+.cbar.on{background:linear-gradient(180deg,var(--red2),rgba(192,57,43,.3))}
+.cbar-lbl{font-family:'JetBrains Mono',monospace;font-size:7px;color:var(--text3)}
+.eq-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.eq-row:last-child{border-bottom:none}
+.eq-badge{width:36px;height:36px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500}
+.eq-badge.h{background:var(--redsft);color:var(--red2);border:1px solid rgba(192,57,43,.2)}
+.eq-badge.m{background:var(--orangesft);color:var(--orange);border:1px solid rgba(184,90,8,.2)}
+.eq-badge.l{background:rgba(0,0,0,.05);color:var(--text2);border:1px solid var(--border)}
+.eq-info{flex:1;min-width:0}
+.eq-loc{font-size:12px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eq-meta{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text3);margin-top:2px}
+.eq-dep{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--text3);flex-shrink:0}
+.pred-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.14em;color:#c9a54a;margin-bottom:14px}
+.pred-row{margin-bottom:16px}
+.pred-name{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#c9a54a;margin-bottom:6px}
+.pred-bar-wrap{display:flex;align-items:center;gap:11px}
+.pred-bg{flex:1;height:6px;background:rgba(0,0,0,.08);border-radius:3px;overflow:hidden}
+.pred-fill{height:100%;border-radius:3px;transition:width 1.1s cubic-bezier(.4,0,.2,1)}
+.pred-pct{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:500;width:46px;text-align:right;flex-shrink:0}
+.pred-note{margin-top:16px;padding:11px 13px;background:rgba(0,0,0,.04);border:1px solid var(--border);border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3);line-height:1.65}
+.tip{position:fixed;background:rgba(28,32,48,.93);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);color:#fff;padding:5px 11px;border-radius:7px;font-family:'JetBrains Mono',monospace;font-size:11px;pointer-events:none;opacity:0;transition:opacity .1s;white-space:nowrap;z-index:9999}
+.tip.on{opacity:1}
+
+/* ── TABLET ─────────────────────────────────────────────────── */
+@media(max-width:1024px){
+  .panel{width:300px}
+  .regions{max-width:100%;max-height:100%}
+}
+
+/* ── MOBİL ──────────────────────────────────────────────────── */
+@media(max-width:768px){
+  /* Tüm blur kaldır */
+  *{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+
+  /* Tam ekran, map-area scroll yapıyor */
+  html,body{overflow:hidden;height:100vh;height:100dvh}
+  .app{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:#000;box-sizing:border-box;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);}
+  .body{flex:1;min-height:0;overflow:hidden;display:flex;}
+
+  /* Ticker */
+  .ticker{height:24px;flex-shrink:0;background:rgba(8,8,8,0.97)}
+  .t-label{padding:0 8px;font-size:7.5px}
+  .t-item{font-size:8.5px;padding:0 12px;color:#e8e8e8}
+
+  /* Header */
+  .header{padding:0 10px;height:40px;flex-shrink:0}
+  .logo-name{font-size:14px}
+  /* .logo-gen mobilde görünür kalır */
+  .h-stats{gap:0}
+  .hstat{padding:3px 6px}
+  .hstat-lbl{font-size:6px}
+  .hstat-val{font-size:10px}
+  .h-div{height:14px}
+  .hdrop{min-width:190px;right:-6px}
+
+  /* Map area mobil */
+  .map-area{flex:1;padding:6px 8px;min-height:0;overflow-y:auto;overflow-x:hidden;background:var(--bg);display:flex;flex-direction:column;align-items:stretch;-webkit-overflow-scrolling:touch;}
+  .map-area::before{display:none}
+  .regions{width:100%;max-width:100%;}
+  .region-card{border-radius:8px;}
+  .region-title{font-size:10px;padding:11px 12px;}
+  .prov-pill{padding:5px 9px;border-radius:18px;}
+  .prov-name{font-size:11px;}
+  .prov-list{padding:7px 9px 9px;}
+
+  /* Panel — alttan drawer */
+  .panel{
+    position:fixed;bottom:0;left:0;right:0;
+    width:100%;height:90dvh;
+    border-left:none;
+    border-top:1px solid var(--border2);
+    border-radius:14px 14px 0 0;
+    transform:translateY(100%);
+    transition:transform .32s cubic-bezier(.4,0,.2,1);
+    z-index:200;
+    background:rgb(24,25,28);
+    box-shadow:0 -4px 20px rgba(0,0,0,.1)
+  }
+  .panel.open{transform:translateY(0)}
+  .panel::before{
+    content:'';display:block;
+    width:30px;height:3px;
+    background:rgba(0,0,0,.15);border-radius:2px;
+    margin:7px auto 0;flex-shrink:0
+  }
+  .p-head{padding:10px 14px 10px}
+  .p-city{font-size:18px}
+  .ai-block{background:rgba(14,14,16,.8)}
+  .tabs{padding:0 14px}
+  .tcont{padding:12px 14px}
+
+  .mob-overlay{display:none !important}
+}
+
+</style>
+</head>
+<body>
+<div class="app" role="application" aria-label="TDB Source Deprem İzleme Platformu">
+
+<div class="ticker" role="marquee" aria-label="Canlı deprem akışı" aria-live="polite">
+  <div class="t-label"><span class="t-dot"></span>CANLI</div>
+  <div class="t-wrap"><div class="t-track" id="ttrack"></div></div>
+</div>
+
+<div class="header">
+  <div style="display:flex;align-items:center;gap:12px">
+    <div class="logo">
+      <span class="logo-name"><span class="logo-name-white">Source</span> X</span>
+      <span class="logo-gen"> </span>
+    </div>
+  </div>
+  <div class="h-stats">
+    <div class="hstat" id="hs24" onclick="toggleDrop('drop24',this)">
+      <span class="hstat-lbl">Son 24 Saat</span>
+      <span class="hstat-val" id="cnt24">— deprem</span>
+      <div class="hdrop" id="drop24"><div class="hdrop-title">Son 24 Saat — Tüm Hareketler</div></div>
+    </div>
+    <div class="h-div"></div>
+    <div class="hstat" id="hsBig" onclick="toggleDrop('dropBig',this)">
+      <span class="hstat-lbl">En Büyük</span>
+      <span class="hstat-val" id="bigMag">— </span>
+      <div class="hdrop" id="dropBig"><div class="hdrop-title">Bu Haftanın En Büyükleri</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="body">
+  <div class="map-area" style="display:flex;flex-direction:column;">
+    <div class="regions" id="regions" role="navigation" aria-label="Türkiye bölgeleri ve iller" style="flex:1;min-height:0;"></div>
+    
+
+    <div style="flex-shrink:0;box-sizing:border-box;width:100%;margin:6px auto 6px;display:flex;align-items:flex-start;justify-content:center;padding:12px 16px 14px;min-height:72px;">
+      <a href="https://x.com/deprembildirimi" target="_blank" rel="noopener" style="text-decoration:none;cursor:pointer;font-family:'Syne',sans-serif;font-size:15px;font-weight:800;letter-spacing:.06em;background:linear-gradient(135deg,#fdf6b2 0%,#e8c766 22%,#c9971f 45%,#f7e29a 60%,#a9781a 80%,#f4d97a 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 1px 1px rgba(0,0,0,0.5));animation:tdb-pulse 2.4s ease-in-out infinite;">#WeAreTDB</a>
+    </div>
+  </div>
+  <div class="panel" id="panel" role="complementary" aria-label="İl deprem analizi">
+    <div class="p-head">
+      <div class="p-top">
+        <div class="p-city" id="pCity">—</div>
+        <button class="p-close" id="pClose">✕</button>
+      </div>
+      <div class="ai-block">
+        <div class="ai-tag"><div class="ai-ico">✦</div><span class="ai-tag-lbl">Source X Analizi</span></div>
+        <div class="ai-txt" id="aiTxt" aria-live="polite" aria-label="Bölge analizi"><span class="ai-loading"><span class="ai-spinner"></span>Bir il seçin...</span></div>
+        <div class="risk-pill" id="rPill"></div>
+
+      </div>
+    </div>
+    <div class="tabs" role="tablist">
+      <div class="tab active" data-tab="act">Civar Hareketler</div>
+      <div class="tab" data-tab="pred">Tahmin</div>
+    </div>
+    <div class="tcont active" id="tab-act">
+      <div class="sec-hd">
+        <span class="sec-title">Bölgeyi Etkileyebilecek Hareketler</span>
+        <span class="sec-cnt" id="secCnt"></span>
+      </div>
+      <div class="chart-wrap"><div class="chart-bars" id="chartBars"></div></div>
+      <div id="eqList"></div>
+    </div>
+    <div class="tcont" id="tab-pred">
+      <div class="pred-lbl">M 4.0+ Deprem Olasılığı</div>
+      <div class="pred-row">
+        <div class="pred-name">Önümüzdeki 7 Gün</div>
+        <div class="pred-bar-wrap">
+          <div class="pred-bg"><div class="pred-fill" id="pf7" style="width:0%;background:linear-gradient(90deg,var(--red),var(--red2))"></div></div>
+          <span class="pred-pct" id="pp7" style="color:var(--red2)">—</span>
+        </div>
+      </div>
+      <div class="pred-row">
+        <div class="pred-name">Önümüzdeki 15 Gün</div>
+        <div class="pred-bar-wrap">
+          <div class="pred-bg"><div class="pred-fill" id="pf15" style="width:0%;background:linear-gradient(90deg,var(--orange),#d4822a)"></div></div>
+          <span class="pred-pct" id="pp15" style="color:var(--orange)">—</span>
+        </div>
+      </div>
+      <div class="pred-row">
+        <div class="pred-name">Önümüzdeki 30 Gün</div>
+        <div class="pred-bar-wrap">
+          <div class="pred-bg"><div class="pred-fill" id="pf30" style="width:0%;background:linear-gradient(90deg,#1a5fb0,#3d8ef0)"></div></div>
+          <span class="pred-pct" id="pp30" style="color:#1a5fb0">—</span>
+        </div>
+      </div>
+      <div class="pred-note">⚠ Bu tahminler Source X tarafından tarihsel sismik kayıtlar, fay hattı yakınlığı ve mevcut aktivite yoğunluğu harmanlarak üretilmiştir. Bilimsel kesinlik taşımaz; yalnızca bilgilendirme amaçlıdır.</div>
+    </div>
+  </div>
+</div>
+</div>
+<div class="tip" id="tip"></div>
+<div class="mob-overlay" id="mobOverlay"></div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+
+
+const IL_CTX = {
+  istanbul:    {fay:"Kuzey Anadolu Fayı'nın Marmara kolu üzerinde",    not:"1999 Gölcük depreminin ardından KAF'ın İstanbul geçişinde büyük deprem birikimi sürüyor"},
+  kocaeli:     {fay:"Kuzey Anadolu Fayı'nın ana kolu üzerinde",        not:"1999 Mw7.6 İzmit depremiyle tanınan, Türkiye'nin en aktif fay segmentlerinden birini barındırır"},
+  sakarya:     {fay:"Kuzey Anadolu Fayı'nın yakın geçişinde",          not:"1999 depremi sırasında yoğun hasar alan bölge; fay aktivitesi süregelmektedir"},
+  duzce:       {fay:"Kuzey Anadolu Fayı'nın Düzce segmenti üzerinde",  not:"1999 Mw7.2 Düzce depremiyle tanınan bölge; artçı sismisitesi hâlâ gözlemlenmektedir"},
+  bolu:        {fay:"Kuzey Anadolu Fayı'nın Abant segmenti yakınında", not:"KAF'ın kuzey koluna yakın, Abant segmenti bölgeyi etkiler"},
+  bursa:       {fay:"Kuzey Anadolu Fayı'nın güney kolları etkisinde",  not:"Bursa fay zonu ve KAF güney dalları bölgede aktiftir"},
+  yalova:      {fay:"Kuzey Anadolu Fayı'nın Marmara segmenti yakınında", not:"1999 depremi Yalova'da büyük yıkıma neden olmuştu; deniz tabanı fayı şehre yakın geçer"},
+  tekirdag:    {fay:"Kuzey Anadolu Fayı'nın Marmara kolu üzerinde",   not:"Marmara Denizi'ndeki aktif fay segmentlerine kıyı mesafesindedir"},
+  edirne:      {fay:"Kuzey Anadolu ve Doğu Avrupa fay sistemleri sınırında", not:"Balkan sismisitesinin Trakya'ya yansıdığı, görece düşük aktiviteli bölge"},
+  kirklareli:  {fay:"Kuzey Anadolu Fayı'nın en batı ucuna yakın",      not:"Balkan kökenli sismisitenin etkisinde; Trakya'nın görece sakin bir bölgesi"},
+  canakkale:   {fay:"Kuzey Anadolu Fayı'nın Ege'ye açıldığı bölgede", not:"Biga Yarımadası fay sistemleri ve Ege açılma tektoniğiyle şekillenen orta riskli bölge"},
+  balikesir:   {fay:"Ege açılma fay sistemleri içinde",                not:"Sındırgı ve Bigadiç çevresinde periyodik sismik aktivite gözlemlenir"},
+  bilecik:     {fay:"Kuzey Anadolu Fayı'nın güney kolları etkisinde",  not:"KAF'ın Sakarya koluna yakın konumuyla orta düzey sismik aktivite barındırır"},
+  izmir:       {fay:"Ege açılma tektoniğiyle şekillenmiş Gediz Grabeni fay sistemi üzerinde", not:"2020 Mw6.9 Seferihisar depremiyle bölgedeki aktif normal faylar yeniden gündeme geldi"},
+  manisa:      {fay:"Gediz Grabeni ve Büyük Menderes Fayı yakın kuşağında", not:"Tarihsel dönemde yıkıcı depremler yaşamış; graben sistemi aktif olmaya devam ediyor"},
+  aydin:       {fay:"Büyük Menderes Grabeni fay sistemi üzerinde",     not:"1955 Söke ve çevresindeki tarihi depremlerle bilinen aktif graben bölgesi"},
+  mugla:       {fay:"Ege açılma fayları ve kıyı normal fayları üzerinde", not:"Datça-Bozburun yarımadasından geçen faylar ve Girit yay sistemi bölgeyi etkiler"},
+  denizli:     {fay:"Büyük Menderes ve Gediz graben fay sistemleri arasında", not:"Pamukkale travertenleri aktif jeotermal ve sismik ortamın göstergesidir"},
+  kutahya:     {fay:"Kuzey Anadolu Fayı'nın güney kolları etkisinde",  not:"1970 Gediz depreminin yaşandığı il; güneybatı kollar aktivitesini sürdürür"},
+  usak:        {fay:"Gediz Grabeni'nin kuzey kolları yakınında",        not:"Ege açılma rejiminin iç kesimlere yansıdığı görece sakin bir bölge"},
+  afyon:       {fay:"Frig Vadisi fay sistemi ve Ege iç fayları etkisinde", not:"1995 Dinar depremiyle tanınan il; bölgede aktif normal faylar varlığını sürdürür"},
+  eskisehir:   {fay:"Kuzey Anadolu Fayı'nın güneybatı kolları yakınında", not:"İnönü-Dodurga fay zonu bölgeyi etkiler; tarihsel deprem sicili ılımlıdır"},
+  ankara:      {fay:"Kuzey Anadolu Fayı'nın güney kolları etkisinde",  not:"Elmadağ fay segmenti başkente en yakın aktif fay olup bölgesel aktivite gözlemlenir"},
+  konya:       {fay:"Orta Anadolu fay sistemleri içinde",              not:"Tuz Gölü fay zonu ve Sultandağı segmenti zaman zaman aktifleşir"},
+  karaman:     {fay:"Ecemiş Fayı'nın yakın kuşağında",                 not:"Ecemiş koridoru, Orta Anadolu'nun önemli sismik yapılarından biridir"},
+  kayseri:     {fay:"Erciyes Volkanik bölgesi ve Orta Anadolu fay sistemi üzerinde", not:"Volkanik zemin yapısı ve yerel faylar birlikte sismik riski şekillendirir"},
+  sivas:       {fay:"Kuzey Anadolu Fayı'nın iç kolları yakınında",     not:"KAF'ın Refahiye segmenti Sivas'ın kuzeyinden geçer; tarihsel deprem sicili önemlidir"},
+  yozgat:      {fay:"Kuzey Anadolu Fayı'nın güney kolları etkisinde",  not:"Yerköy-Akdağmadeni bölgesindeki faylar zaman zaman aktifleşir"},
+  kirikkale:   {fay:"Kuzey Anadolu Fayı'na yakın konumda",             not:"KAF'ın en yakın geçtiği yerleşim merkezlerinden biri; sürekli izleme altındadır"},
+  cankiri:     {fay:"Kuzey Anadolu Fayı'nın kuzey kolları yakınında",  not:"KAF'ın Ilgaz segmenti il sınırlarını etkiler"},
+  kirsehir:    {fay:"Orta Anadolu fay sistemleri içinde",              not:"Kaman civarındaki yerel faylar bölgesel aktiviteye katkı sağlar"},
+  nevsehir:    {fay:"Volkanik Kapadokya zemini üzerinde",              not:"Erciyes ve Hasan Dağı volkanizmasıyla şekillenmiş zemin yapısı sismik dalgaları farklı iletir"},
+  aksaray:     {fay:"Tuz Gölü fay zonu ve Ecemiş Fayı arasında",       not:"Hasan Dağı etekleri ve Tuz Gölü havzası bölgesel fay ağıyla iç içedir"},
+  nigde:       {fay:"Ecemiş Fayı üzerinde",                            not:"Ecemiş koridoru Türkiye'nin önemli kıta-içi faylarından biri olup bölge periyodik aktivite gösterir"},
+  hatay:       {fay:"Doğu Anadolu Fayı'nın güney ucu ve Ölü Deniz Fayı bağlantısında", not:"2023 Mw7.8 Kahramanmaraş depremi zincirinde en ağır hasarı yaşayan il; fay aktivitesi sürmektedir"},
+  kahramanmaras:{fay:"Doğu Anadolu Fayı ile Nurdağı-Islahiye segmenti üzerinde", not:"6 Şubat 2023 Mw7.8 depremiyle adı özdeşleşen il; kırık üzerinde yüksek artçı sismisitesi devam etmektedir"},
+  gaziantep:   {fay:"Doğu Anadolu Fayı'nın güneybatı kolları etkisinde", not:"2023 depremi serisinden etkilenen bölge; DAF kolları il sınırlarından geçmektedir"},
+  adiyaman:    {fay:"Doğu Anadolu Fayı üzerinde",                      not:"2023 depremi zincirinde büyük yıkım yaşayan il; fay segmenti aktif olmaya devam ediyor"},
+  malatya:     {fay:"Doğu Anadolu Fayı'nın Pütürge segmenti üzerinde", not:"DAF'ın en aktif segmentlerinden biri il içinden geçer; 2023 sonrası artçı aktivite gözlemlenmektedir"},
+  elazig:      {fay:"Doğu Anadolu Fayı'nın Palu segmenti üzerinde",    not:"2020 Mw6.8 Sivrice depremiyle gündemdeki DAF segmenti bölgede aktif kalmaya devam ediyor"},
+  adana:       {fay:"Doğu Anadolu Fayı'nın güney kolları ve Toros kıvrım kuşağı etkisinde", not:"Ceyhan fay zonu ve 1998 Ceyhan depremi bölgenin sismik potansiyelini ortaya koymuştur"},
+  mersin:      {fay:"Toros kıvrım-itme kuşağı ve Akdeniz yay sistemi etkisinde", not:"Kıbrıs yayının yarattığı baskı ve yerel bindirme fayları bölgeyi etkiler"},
+  antalya:     {fay:"Kıbrıs yay sistemi ve Toros dağ içi fayları etkisinde", not:"Elmalı ve Finike çevresindeki faylar tarihsel dönemde aktif olmuştur"},
+  isparta:     {fay:"Isparta açısı fay sistemi üzerinde",               not:"Isparta açısı Türkiye'nin en karmaşık tektonik yapılarından biri; çok yönlü fay gerilimi barındırır"},
+  burdur:      {fay:"Burdur fay zonu üzerinde",                        not:"1971 Burdur depremiyle tanınan aktif graben sistemi; fay hattı il merkezine yakın geçer"},
+  osmaniye:    {fay:"Doğu Anadolu Fayı'nın güney uzantıları etkisinde", not:"2023 depremi zincirinden etkilenen bölge; Nurdağı-Islahiye segmentine yakın konumdadır"},
+  kilis:       {fay:"Doğu Anadolu Fayı'nın güney uç segmenti yakınında", not:"DAF'ın Ölü Deniz sistemine bağlandığı noktaya yakın; 2023 sonrası yüksek sismisiteli bölgede yer alır"},
+  erzincan:    {fay:"Kuzey Anadolu Fayı'nın ana kolu üzerinde",        not:"1939 Mw7.8 Erzincan depremi bu ilin tarihinde derin iz bırakmıştır; KAF segmenti hâlâ aktiftir"},
+  tunceli:     {fay:"Doğu Anadolu Fayı'nın kuzey kolları üzerinde",    not:"Palu-Karlıova bölgesine yakınlığı nedeniyle DAF kaynaklı sismisiteden doğrudan etkilenir"},
+  bingol:      {fay:"Kuzey Anadolu ve Doğu Anadolu Fayları'nın birleşim bölgesi yakınında", not:"1971 Mw6.8 ve 2003 Mw6.4 depremleriyle tanınan; KAF-DAF kavşağına çok yakın konumdadır"},
+  erzurum:     {fay:"Kuzey Anadolu Fayı'nın doğu segmenti ve Pasinler fay zonu üzerinde", not:"1983 Horasan-Narman depremi bölgenin aktif sismik yapısını gözler önüne sermiştir"},
+  kars:        {fay:"Kuzey Anadolu Fayı'nın doğu ucu yakınında",       not:"Kafkas tektonik sisteminin etkisinde; bölgede derin odaklı depremler gözlemlenir"},
+  ardahan:     {fay:"Kafkas fay sistemi ve Doğu Anadolu gerilme bölgesi etkisinde", not:"Gürcistan sınırına yakın Kafkas kökenli sismisiteden etkilenir"},
+  igdir:       {fay:"Kuzey Anadolu ve Kafkas fay sistemleri arasında", not:"İran-Türkiye sınır tektonik sisteminin etkisinde; Ağrı Dağı volkanizmasıyla ilişkili aktivite gözlemlenir"},
+  agri:        {fay:"Kuzey ve Doğu Anadolu fay sistemleri arasında",   not:"1976 Çaldıran depremiyle tanınan komşu Van gölü bölgesine yakınlığıyla sismik dikkat gerektirir"},
+  van:         {fay:"Van Gölü doğu kıyı fayları ve İran sınır fay sistemi üzerinde", not:"2011 Mw7.2 Van depremi bölgenin aktif tektonik yapısını dramatik biçimde ortaya koydu"},
+  bitlis:      {fay:"Bitlis-Zagros bindirme kuşağı üzerinde",           not:"Arabistan-Avrasya levhası çarpışma sınırına yakın; derin bindirme fayları aktiftir"},
+  mus:         {fay:"Doğu Anadolu Fayı'nın kuzeyi ve Van Gölü havzası arasında", not:"1966 Varto depremi bu bölgenin sismik kapasitesini tarihe geçirmiştir"},
+  hakkari:     {fay:"Zagros bindirme kuşağı ve İran sınır fay sistemi üzerinde", not:"Arabistan levhasının Avrasya'ya çarpışma bölgesi; derin ve orta derinlikli depremler sıktır"},
+  siirt:       {fay:"Bitlis-Zagros kuşağı ve Doğu Anadolu fay sistemi etkisinde", not:"Orta derinlikli bindirme kaynaklı depremler bölgede zaman zaman hissedilir"},
+  batman:      {fay:"Güneydoğu Anadolu bindirme kuşağı etkisinde",      not:"Petrol havzasının altındaki kıvrım-bindirme yapısı bölgede orta düzey sismisiteye zemin hazırlar"},
+  sirnak:      {fay:"Zagros-Toros bindirme kuşağı üzerinde",            not:"Irak sınırına yakın Zagros kökenli sismisiteden etkilenir; derin odaklı olaylar gözlemlenir"},
+  diyarbakir:  {fay:"Güneydoğu Anadolu bindirme kuşağı üzerinde",       not:"Dicle havzasındaki kıvrım-bindirme yapıları bölgesel sismisiteye katkıda bulunur"},
+  mardin:      {fay:"Güneydoğu Anadolu bindirme kuşağının güney kısmı etkisinde", not:"Suriye sınırına yakın; bölgede yüzey fayları yerine derin bindirme kaynakları hâkimdir"},
+  sanliurfa:   {fay:"Güneydoğu Anadolu bindirme kuşağı etkisinde",      not:"GAP havzasında görece sakin bir deprem ortamı; derin bindirme kaynaklı olaylar kaydedilir"},
+  samsun:      {fay:"Kuzey Anadolu Fayı'nın Karadeniz'e açılan kolları yakınında", not:"KAF'ın Karadeniz denizaltı segmentlerine kıyı uzaklığındadır; orta düzey aktivite gözlemlenir"},
+  corum:       {fay:"Kuzey Anadolu Fayı'nın güney kolları etkisinde",   not:"KAF'ın Osmancık segmenti il sınırlarından geçer; tarihsel deprem sicili kayda değerdir"},
+  amasya:      {fay:"Kuzey Anadolu Fayı yakın kuşağında",               not:"1939 ve 1942 depremlerinden etkilenen bölge; KAF'ın kuzey koluna yakın konumlanmıştır"},
+  tokat:       {fay:"Kuzey Anadolu Fayı üzerinde",                      not:"KAF'ın Niksar segmenti Tokat'tan geçer; 1942 Niksar-Erbaa depremi bu segmentin tarihsel kaydıdır"},
+  ordu:        {fay:"Kuzey Anadolu Fayı'nın Karadeniz kolları yakınında", not:"KAF'ın Karadeniz kıyı segmentleri bölgeyi etkiler; zaman zaman hissedilen depremler kaydedilir"},
+  giresun:     {fay:"Kuzey Anadolu Fayı Karadeniz segmenti etkisinde",  not:"Karadeniz kıyı şeridindeki fay yapıları bölgede orta düzey sismisiteye yol açar"},
+  trabzon:     {fay:"Kuzey Anadolu Fayı'nın Doğu Karadeniz kolu yakınında", not:"Doğu Karadeniz'in dağlık yapısı fay aktivitesini sınırlı tutsa da bölgesel sismisitesi devam eder"},
+  rize:        {fay:"Doğu Karadeniz fay sistemi etkisinde",              not:"Bölgede fay aktivitesi görece düşük; KAF'ın doğu uzantıları etkisini hissettirmektedir"},
+  artvin:      {fay:"Kafkas fay sistemi ve KAF'ın doğu ucu yakınında",  not:"Gürcistan sınırına yakın Kafkas tektonik sisteminin etkisinde; zaman zaman orta büyüklükte depremler kaydedilir"},
+  gumushane:   {fay:"Kuzey Anadolu Fayı'nın Kelkit vadisi yakın kuşağında", not:"KAF'ın Kelkit vadisi segmentine yakın; 1939 büyük depremleri bu bölgeyi de etkilemişti"},
+  bayburt:     {fay:"Kuzey Anadolu Fayı'nın Kelkit segmenti üzerinde",  not:"1939 Erzincan depremi zincirinin geçtiği Kelkit vadisinde yer alır; fay segmenti aktiftir"},
+  kastamonu:   {fay:"Kuzey Anadolu Fayı'nın kuzey kolu yakınında",      not:"KAF'ın Kastamonu-Küre segmenti bölgeyi etkiler; Karadeniz kıyı yakınlığı sismik potansiyeli artırır"},
+  sinop:       {fay:"Kuzey Anadolu Fayı Karadeniz segmenti yakınında",  not:"Karadeniz açıklarındaki denizaltı fay segmentleri bölgeyi uzaktan etkiler"},
+  zonguldak:   {fay:"Kuzey Anadolu Fayı'nın Batı Karadeniz kolları yakınında", not:"KAF'ın Düzce-Bolu segmentine yakınlığıyla orta düzey sismik aktivite gözlemlenir"},
+  bartin:      {fay:"Kuzey Anadolu Fayı Batı Karadeniz segmenti etkisinde", not:"KAF'ın kuzey kolundan etkilenen kıyı şeridi; zaman zaman hissedilen sarsıntılar kaydedilir"},
+  karabuk:     {fay:"Kuzey Anadolu Fayı yakın kuşağında",               not:"Safranbolu çevresindeki yerel faylar ve KAF güney kolu bölgede orta düzey aktiviteye yol açar"},
+};
+const REGIONS = [
+  { id:'marmara', title:'Marmara', provs:[
+    {id:'istanbul',n:'İstanbul',r:'high'},{id:'edirne',n:'Edirne',r:''},
+    {id:'kirklareli',n:'Kırklareli',r:''},{id:'tekirdag',n:'Tekirdağ',r:''},
+    {id:'bursa',n:'Bursa',r:'mid'},{id:'yalova',n:'Yalova',r:''},
+    {id:'kocaeli',n:'Kocaeli',r:'high'},{id:'sakarya',n:'Sakarya',r:'mid'},
+    {id:'bilecik',n:'Bilecik',r:''},{id:'balikesir',n:'Balıkesir',r:''},
+    {id:'canakkale',n:'Çanakkale',r:''}
+  ]},
+  { id:'ege', title:'Ege', provs:[
+    {id:'izmir',n:'İzmir',r:'high'},{id:'manisa',n:'Manisa',r:''},
+    {id:'aydin',n:'Aydın',r:''},{id:'denizli',n:'Denizli',r:''},
+    {id:'mugla',n:'Muğla',r:'mid'},{id:'afyon',n:'Afyon',r:''},
+    {id:'kutahya',n:'Kütahya',r:''},{id:'usak',n:'Uşak',r:''}
+  ]},
+  { id:'akdeniz', title:'Akdeniz', provs:[
+    {id:'antalya',n:'Antalya',r:''},{id:'mersin',n:'Mersin',r:''},
+    {id:'adana',n:'Adana',r:''},{id:'hatay',n:'Hatay',r:'high'},
+    {id:'burdur',n:'Burdur',r:''},{id:'isparta',n:'Isparta',r:''},
+    {id:'kahramanmaras',n:'K.Maraş',r:'high'},{id:'osmaniye',n:'Osmaniye',r:''}
+  ]},
+  { id:'karadeniz', title:'Karadeniz', provs:[
+    {id:'trabzon',n:'Trabzon',r:''},{id:'samsun',n:'Samsun',r:'mid'},
+    {id:'rize',n:'Rize',r:''},{id:'artvin',n:'Artvin',r:''},
+    {id:'zonguldak',n:'Zonguldak',r:''},{id:'bartin',n:'Bartın',r:''},
+    {id:'karabuk',n:'Karabük',r:''},{id:'bolu',n:'Bolu',r:''},
+    {id:'duzce',n:'Düzce',r:'mid'},{id:'kastamonu',n:'Kastamonu',r:''},
+    {id:'sinop',n:'Sinop',r:''},{id:'corum',n:'Çorum',r:''},
+    {id:'amasya',n:'Amasya',r:''},{id:'tokat',n:'Tokat',r:''},
+    {id:'ordu',n:'Ordu',r:''},{id:'giresun',n:'Giresun',r:''},
+    {id:'gumushane',n:'Gümüşhane',r:''},{id:'bayburt',n:'Bayburt',r:''}
+  ]},
+  { id:'ic_anadolu', title:'İç Anadolu', provs:[
+    {id:'ankara',n:'Ankara',r:''},{id:'konya',n:'Konya',r:''},
+    {id:'kayseri',n:'Kayseri',r:''},{id:'eskisehir',n:'Eskişehir',r:''},
+    {id:'sivas',n:'Sivas',r:''},{id:'kirikkale',n:'Kırıkkale',r:''},
+    {id:'aksaray',n:'Aksaray',r:''},{id:'karaman',n:'Karaman',r:''},
+    {id:'kirsehir',n:'Kırşehir',r:''},{id:'nevsehir',n:'Nevşehir',r:''},
+    {id:'nigde',n:'Niğde',r:''},{id:'yozgat',n:'Yozgat',r:''},
+    {id:'cankiri',n:'Çankırı',r:''}
+  ]},
+
+  { id:'dogu', title:'Doğu Anadolu', provs:[
+    {id:'erzurum',n:'Erzurum',r:'mid'},{id:'van',n:'Van',r:'mid'},
+    {id:'kars',n:'Kars',r:''},{id:'malatya',n:'Malatya',r:'mid'},
+    {id:'elazig',n:'Elazığ',r:'mid'},{id:'erzincan',n:'Erzincan',r:'mid'},
+    {id:'bingol',n:'Bingöl',r:'mid'},{id:'bitlis',n:'Bitlis',r:''},
+    {id:'hakkari',n:'Hakkari',r:''},{id:'agri',n:'Ağrı',r:''},
+    {id:'igdir',n:'Iğdır',r:''},{id:'ardahan',n:'Ardahan',r:''},
+    {id:'mus',n:'Muş',r:''},{id:'tunceli',n:'Tunceli',r:'mid'}
+  ]},
+  { id:'guneydogu', title:'Güneydoğu Anadolu', provs:[
+    {id:'gaziantep',n:'Gaziantep',r:'high'},{id:'diyarbakir',n:'Diyarbakır',r:'mid'},
+    {id:'sanliurfa',n:'Şanlıurfa',r:''},{id:'batman',n:'Batman',r:''},
+    {id:'adiyaman',n:'Adıyaman',r:'mid'},{id:'siirt',n:'Siirt',r:''},
+    {id:'mardin',n:'Mardin',r:''},{id:'kilis',n:'Kilis',r:''},
+    {id:'sirnak',n:'Şırnak',r:''}
+  ]},
+];
+
+
+const PROV_MAP = {
+  istanbul:'istanbul',izmir:'izmir',ankara:'ankara',bursa:'bursa',
+  kocaeli:'kocaeli',sakarya:'sakarya',duzce:'düzce',tekirdag:'tekirdağ',
+  edirne:'edirne',kirklareli:'kırklareli',canakkale:'çanakkale',
+  balikesir:'balıkesir',bilecik:'bilecik',yalova:'yalova',
+  mugla:'muğla',aydin:'aydın',manisa:'manisa',denizli:'denizli',
+  kutahya:'kütahya',usak:'uşak',afyon:'afyonkarahisar',
+  samsun:'samsun',bolu:'bolu',zonguldak:'zonguldak',bartin:'bartın',
+  karabuk:'karabük',kastamonu:'kastamonu',sinop:'sinop',ordu:'ordu',
+  giresun:'giresun',trabzon:'trabzon',rize:'rize',artvin:'artvin',
+  konya:'konya',kayseri:'kayseri',eskisehir:'eskişehir',sivas:'sivas',
+  yozgat:'yozgat',aksaray:'aksaray',nevsehir:'nevşehir',
+  kirsehir:'kırşehir',kirikkale:'kırıkkale',cankiri:'çankırı',karaman:'karaman',
+  hatay:'hatay',adana:'adana',mersin:'mersin',antalya:'antalya',
+  isparta:'isparta',burdur:'burdur',osmaniye:'osmaniye',nigde:'niğde',
+  kahramanmaras:'kahramanmaraş',elazig:'elazığ',malatya:'malatya',
+  erzincan:'erzincan',tunceli:'tunceli',gaziantep:'gaziantep',
+  adiyaman:'adıyaman',diyarbakir:'diyarbakır',bingol:'bingöl',
+  erzurum:'erzurum',van:'van',mus:'muş',agri:'ağrı',kars:'kars',
+  ardahan:'ardahan',igdir:'ığdır',bitlis:'bitlis',hakkari:'hakkari',
+  sanliurfa:'şanlıurfa',mardin:'mardin',batman:'batman',siirt:'siirt',
+  sirnak:'şırnak',kilis:'kilis',corum:'çorum',amasya:'amasya',
+  tokat:'tokat',gumushane:'gümüşhane',bayburt:'bayburt',
+};
+
+
+const CITY_COORDS = {
+  istanbul: {lat:41.01,lon:28.96,r:0.8},
+  izmir:    {lat:38.42,lon:27.14,r:1.8},
+  ankara:   {lat:39.93,lon:32.85,r:1.5},
+  bursa:    {lat:40.18,lon:29.06,r:1.0},
+  kocaeli:  {lat:40.77,lon:29.92,r:0.7},
+  sakarya:  {lat:40.69,lon:30.43,r:0.8},
+  duzce:    {lat:40.84,lon:31.16,r:0.7},
+  tekirdag: {lat:41.08,lon:27.51,r:0.9},
+  edirne:   {lat:41.68,lon:26.56,r:1.0},
+  kirklareli:{lat:41.73,lon:27.22,r:0.9},
+  canakkale:{lat:40.15,lon:26.41,r:1.6},
+  balikesir:{lat:39.65,lon:27.88,r:1.3},
+  bilecik:  {lat:40.14,lon:29.98,r:0.7},
+  yalova:   {lat:40.65,lon:29.27,r:0.5},
+  mugla:    {lat:37.21,lon:28.36,r:1.8},
+  aydin:    {lat:37.85,lon:27.84,r:1.5},
+  manisa:   {lat:38.61,lon:27.43,r:1.2},
+  denizli:  {lat:37.78,lon:29.10,r:1.1},
+  kutahya:  {lat:39.42,lon:29.98,r:1.1},
+  usak:     {lat:38.68,lon:29.41,r:0.8},
+  afyon:    {lat:38.76,lon:30.54,r:1.2},
+  samsun:   {lat:41.29,lon:36.33,r:1.2},
+  bolu:     {lat:40.74,lon:31.61,r:0.9},
+  zonguldak:{lat:41.46,lon:31.80,r:0.8},
+  bartin:   {lat:41.64,lon:32.34,r:0.7},
+  karabuk:  {lat:41.20,lon:32.62,r:0.7},
+  kastamonu:{lat:41.38,lon:33.78,r:1.1},
+  sinop:    {lat:42.02,lon:35.15,r:0.8},
+  ordu:     {lat:40.98,lon:37.88,r:0.9},
+  giresun:  {lat:40.91,lon:38.39,r:0.8},
+  trabzon:  {lat:41.00,lon:39.72,r:0.9},
+  rize:     {lat:41.02,lon:40.52,r:0.7},
+  artvin:   {lat:41.18,lon:41.82,r:0.9},
+  konya:    {lat:37.87,lon:32.49,r:1.6},
+  kayseri:  {lat:38.73,lon:35.49,r:1.3},
+  eskisehir:{lat:39.78,lon:30.52,r:1.1},
+  sivas:    {lat:39.75,lon:37.02,r:1.5},
+  yozgat:   {lat:39.82,lon:34.81,r:1.2},
+  aksaray:  {lat:38.37,lon:34.03,r:1.0},
+  nevsehir: {lat:38.62,lon:34.71,r:0.9},
+  kirsehir: {lat:39.15,lon:34.17,r:0.9},
+  kirikkale:{lat:39.85,lon:33.51,r:0.7},
+  cankiri:  {lat:40.60,lon:33.62,r:1.0},
+  karaman:  {lat:37.18,lon:33.22,r:1.1},
+  hatay:    {lat:36.40,lon:36.35,r:1.1},
+  adana:    {lat:37.00,lon:35.32,r:1.2},
+  mersin:   {lat:36.81,lon:34.64,r:1.2},
+  antalya:  {lat:36.89,lon:30.71,r:1.5},
+  isparta:  {lat:37.76,lon:30.55,r:0.9},
+  burdur:   {lat:37.72,lon:30.29,r:0.9},
+  osmaniye: {lat:37.07,lon:36.25,r:0.8},
+  nigde:    {lat:37.97,lon:34.68,r:1.0},
+  kahramanmaras:{lat:37.58,lon:36.94,r:1.2},
+  elazig:   {lat:38.67,lon:39.22,r:1.0},
+  malatya:  {lat:38.35,lon:38.31,r:1.2},
+  erzincan: {lat:39.75,lon:39.49,r:1.1},
+  tunceli:  {lat:39.11,lon:39.55,r:1.0},
+  gaziantep:{lat:37.06,lon:37.38,r:1.0},
+  adiyaman: {lat:37.76,lon:38.27,r:1.0},
+  diyarbakir:{lat:37.91,lon:40.22,r:1.3},
+  bingol:   {lat:38.88,lon:40.50,r:1.0},
+  erzurum:  {lat:39.90,lon:41.27,r:1.5},
+  van:      {lat:38.50,lon:43.38,r:1.5},
+  mus:      {lat:38.75,lon:41.50,r:1.1},
+  agri:     {lat:39.72,lon:43.05,r:1.3},
+  kars:     {lat:40.60,lon:43.10,r:1.2},
+  ardahan:  {lat:41.11,lon:42.70,r:0.9},
+  igdir:    {lat:39.89,lon:44.05,r:0.9},
+  bitlis:   {lat:38.40,lon:42.11,r:1.0},
+  hakkari:  {lat:37.57,lon:43.74,r:1.1},
+  sanliurfa:{lat:37.16,lon:38.80,r:1.3},
+  mardin:   {lat:37.31,lon:40.74,r:1.1},
+  batman:   {lat:37.88,lon:41.13,r:0.8},
+  siirt:    {lat:37.93,lon:41.95,r:0.9},
+  sirnak:   {lat:37.52,lon:42.46,r:1.0},
+  kilis:    {lat:36.72,lon:37.12,r:0.6},
+  corum:    {lat:40.55,lon:34.96,r:1.1},
+  amasya:   {lat:40.65,lon:35.84,r:0.8},
+  tokat:    {lat:40.31,lon:36.55,r:1.0},
+  gumushane:{lat:40.46,lon:39.48,r:0.9},
+  bayburt:  {lat:40.26,lon:40.23,r:0.7},
+};
+
+
+function normProv(s) {
+  if (!s) return '';
+  return s.trim()
+    .toLowerCase()
+    .replace(/İ/g,'i').replace(/I/g,'ı')
+    .replace(/Ü/g,'ü').replace(/Ö/g,'ö')
+    .replace(/Ç/g,'ç').replace(/Ş/g,'ş').replace(/Ğ/g,'ğ')
+    
+    .replace(/gumushane/g,'gümüşhane')
+    .replace(/canakkale/g,'çanakkale')
+    .replace(/duzce/g,'düzce')
+    .replace(/amasya/g,'amasya');
+}
+
+
+const ILLER = {
+  "İstanbul": [41.0136, 28.955],
+  "Tekirdağ": [40.9833, 27.5167],
+  "Edirne": [41.6783, 26.5557],
+  "Kırklareli": [41.7333, 27.2167],
+  "Çanakkale": [40.1553, 26.4142],
+  "Balıkesir": [39.6484, 27.8826],
+  "Bursa": [40.1826, 29.0665],
+  "Yalova": [40.65, 29.2667],
+  "Kocaeli": [40.7654, 29.9408],
+  "Sakarya": [40.694, 30.4358],
+  "Düzce": [40.8438, 31.1565],
+  "Bilecik": [40.15, 29.9833],
+  "Bolu": [40.7359, 31.6061],
+  "İzmir": [38.4192, 27.1287],
+  "Manisa": [38.6191, 27.4289],
+  "Aydın": [37.856, 27.8416],
+  "Denizli": [37.7765, 29.0864],
+  "Muğla": [37.2153, 28.3636],
+  "Afyonkarahisar": [38.7507, 30.5567],
+  "Kütahya": [39.4242, 29.9833],
+  "Uşak": [38.6823, 29.4082],
+  "Antalya": [36.8969, 30.7133],
+  "Burdur": [37.7265, 30.2914],
+  "Isparta": [37.7648, 30.5566],
+  "Mersin": [36.8121, 34.6415],
+  "Adana": [37.0, 35.3213],
+  "Hatay": [36.4018, 36.3498],
+  "Kahramanmaraş": [37.5858, 36.9371],
+  "Osmaniye": [37.0748, 36.2464],
+  "Zonguldak": [41.4564, 31.7987],
+  "Bartın": [41.6369, 32.3375],
+  "Karabük": [41.2061, 32.6204],
+  "Kastamonu": [41.3887, 33.7827],
+  "Sinop": [42.0231, 35.1531],
+  "Samsun": [41.2867, 36.33],
+  "Ordu": [40.9862, 37.8797],
+  "Giresun": [40.9128, 38.3895],
+  "Trabzon": [41.0015, 39.7178],
+  "Rize": [41.0201, 40.5234],
+  "Artvin": [41.1828, 41.8183],
+  "Gümüşhane": [40.4608, 39.4814],
+  "Bayburt": [40.2552, 40.2249],
+  "Amasya": [40.6499, 35.8353],
+  "Tokat": [40.3167, 36.5544],
+  "Çorum": [40.5506, 34.9556],
+  "Ankara": [39.9208, 32.8541],
+  "Eskişehir": [39.7767, 30.5206],
+  "Konya": [37.8746, 32.4932],
+  "Kayseri": [38.7312, 35.4787],
+  "Sivas": [39.7477, 37.0179],
+  "Yozgat": [39.8181, 34.8147],
+  "Kırıkkale": [39.8468, 33.5153],
+  "Kırşehir": [39.1425, 34.1709],
+  "Nevşehir": [38.6939, 34.6857],
+  "Aksaray": [38.3687, 34.037],
+  "Niğde": [37.9667, 34.6833],
+  "Karaman": [37.1759, 33.2287],
+  "Çankırı": [40.6013, 33.6134],
+  "Erzurum": [39.9055, 41.2658],
+  "Erzincan": [39.75, 39.4914],
+  "Malatya": [38.3552, 38.3095],
+  "Elazığ": [38.6748, 39.2264],
+  "Tunceli": [39.1079, 39.5479],
+  "Bingöl": [38.8854, 40.4983],
+  "Muş": [38.7462, 41.5061],
+  "Bitlis": [38.3938, 42.1232],
+  "Van": [38.4891, 43.4089],
+  "Hakkari": [37.5744, 43.7408],
+  "Ağrı": [39.7191, 43.0503],
+  "Iğdır": [39.888, 44.0048],
+  "Ardahan": [41.1105, 42.7022],
+  "Kars": [40.6013, 43.0975],
+  "Gaziantep": [37.0662, 37.3833],
+  "Adıyaman": [37.7648, 38.2786],
+  "Şanlıurfa": [37.1591, 38.7969],
+  "Diyarbakır": [37.9144, 40.2306],
+  "Batman": [37.8812, 41.1351],
+  "Siirt": [37.9333, 41.95],
+  "Mardin": [37.3212, 40.7245],
+  "Şırnak": [37.5164, 42.4611],
+  "Kilis": [36.7184, 37.1212]
+};
+
+const ILCELER = {
+  "Adalar (İstanbul)": [40.8713, 29.0911],
+  "Arnavutköy (İstanbul)": [41.1853, 28.7394],
+  "Ataşehir (İstanbul)": [40.9823, 29.1244],
+  "Avcılar (İstanbul)": [40.9796, 28.7217],
+  "Bağcılar (İstanbul)": [41.0392, 28.8561],
+  "Bahçelievler (İstanbul)": [40.9977, 28.8631],
+  "Bakırköy (İstanbul)": [40.9819, 28.8772],
+  "Başakşehir (İstanbul)": [41.0939, 28.8017],
+  "Bayrampaşa (İstanbul)": [41.0443, 28.9119],
+  "Beşiktaş (İstanbul)": [41.0422, 29.0067],
+  "Beykoz (İstanbul)": [41.1317, 29.0956],
+  "Beylikdüzü (İstanbul)": [40.9806, 28.6397],
+  "Beyoğlu (İstanbul)": [41.0333, 28.9767],
+  "Büyükçekmece (İstanbul)": [41.0211, 28.5769],
+  "Çatalca (İstanbul)": [41.1439, 28.4617],
+  "Çekmeköy (İstanbul)": [41.0378, 29.1811],
+  "Esenler (İstanbul)": [41.0436, 28.8772],
+  "Esenyurt (İstanbul)": [41.0303, 28.6733],
+  "Eyüpsultan (İstanbul)": [41.0622, 28.9344],
+  "Fatih (İstanbul)": [41.0186, 28.9397],
+  "Gaziosmanpaşa (İstanbul)": [41.0653, 28.91],
+  "Güngören (İstanbul)": [41.0206, 28.8719],
+  "Kadıköy (İstanbul)": [40.9927, 29.0233],
+  "Kağıthane (İstanbul)": [41.0758, 28.9697],
+  "Kartal (İstanbul)": [40.8917, 29.1856],
+  "Küçükçekmece (İstanbul)": [40.9989, 28.7764],
+  "Maltepe (İstanbul)": [40.9347, 29.1311],
+  "Pendik (İstanbul)": [40.8781, 29.2567],
+  "Sancaktepe (İstanbul)": [41.0036, 29.2236],
+  "Sarıyer (İstanbul)": [41.1683, 29.0561],
+  "Silivri (İstanbul)": [41.0736, 28.2481],
+  "Şile (İstanbul)": [41.1761, 29.6128],
+  "Şişli (İstanbul)": [41.0603, 28.9878],
+  "Sultanbeyli (İstanbul)": [40.9614, 29.2689],
+  "Sultangazi (İstanbul)": [41.1061, 28.8728],
+  "Tuzla (İstanbul)": [40.8153, 29.2978],
+  "Ümraniye (İstanbul)": [41.0167, 29.1167],
+  "Üsküdar (İstanbul)": [41.0233, 29.0153],
+  "Zeytinburnu (İstanbul)": [41.0017, 28.9],
+  "Çerkezköy (Tekirdağ)": [41.2869, 27.9983],
+  "Çorlu (Tekirdağ)": [41.1597, 27.8017],
+  "Ergene (Tekirdağ)": [41.3197, 27.1594],
+  "Hayrabolu (Tekirdağ)": [41.2153, 27.1097],
+  "Kapaklı (Tekirdağ)": [41.3303, 27.9606],
+  "Malkara (Tekirdağ)": [40.8892, 26.9053],
+  "Marmaraereğlisi (Tekirdağ)": [40.9628, 27.9572],
+  "Muratlı (Tekirdağ)": [41.1708, 27.5003],
+  "Saray (Tekirdağ)": [41.4428, 27.9197],
+  "Şarköy (Tekirdağ)": [40.6103, 27.1094],
+  "Süleymanpaşa (Tekirdağ)": [40.9833, 27.5167],
+  "Enez (Edirne)": [40.7281, 26.0769],
+  "Havsa (Edirne)": [41.5536, 26.8228],
+  "İpsala (Edirne)": [40.9178, 26.3853],
+  "Keşan (Edirne)": [40.8594, 26.6375],
+  "Lalapaşa (Edirne)": [41.8233, 26.7264],
+  "Meriç (Edirne)": [41.1878, 26.3986],
+  "Süloğlu (Edirne)": [41.7853, 26.9097],
+  "Uzunköprü (Edirne)": [41.2678, 26.6878],
+  "Babaeski (Kırklareli)": [41.4328, 27.0961],
+  "Demirköy (Kırklareli)": [41.8153, 27.7614],
+  "Kofçaz (Kırklareli)": [41.9708, 27.7764],
+  "Lüleburgaz (Kırklareli)": [41.4003, 27.3564],
+  "Pehlivanköy (Kırklareli)": [41.3583, 26.915],
+  "Pınarhisar (Kırklareli)": [41.6236, 27.5297],
+  "Vize (Kırklareli)": [41.5728, 27.7672],
+  "Ayvacık (Çanakkale)": [39.5978, 26.4042],
+  "Bayramiç (Çanakkale)": [39.8108, 26.6261],
+  "Biga (Çanakkale)": [40.2281, 27.2425],
+  "Bozcaada (Çanakkale)": [39.8319, 26.0658],
+  "Çan (Çanakkale)": [40.0281, 27.0467],
+  "Eceabat (Çanakkale)": [40.1922, 26.3572],
+  "Ezine (Çanakkale)": [39.7897, 26.3378],
+  "Gelibolu (Çanakkale)": [40.4072, 26.6733],
+  "Gökçeada (Çanakkale)": [40.1858, 25.8906],
+  "Lapseki (Çanakkale)": [40.3631, 26.6817],
+  "Yenice (Çanakkale)": [39.9281, 27.2572],
+  "Ayvalık (Balıkesir)": [39.3194, 26.6961],
+  "Balya (Balıkesir)": [39.7508, 27.5936],
+  "Bandırma (Balıkesir)": [40.3519, 27.9778],
+  "Bigadiç (Balıkesir)": [39.3919, 28.1261],
+  "Burhaniye (Balıkesir)": [39.4997, 26.9817],
+  "Dursunbey (Balıkesir)": [39.5878, 28.6281],
+  "Edremit (Balıkesir)": [39.5936, 27.0236],
+  "Erdek (Balıkesir)": [40.3997, 27.795],
+  "Gömeç (Balıkesir)": [39.4453, 26.8425],
+  "Gönen (Balıkesir)": [40.0994, 27.6519],
+  "Havran (Balıkesir)": [39.5503, 27.0997],
+  "İvrindi (Balıkesir)": [39.5661, 27.4997],
+  "Kepsut (Balıkesir)": [39.6819, 28.1339],
+  "Manyas (Balıkesir)": [40.0461, 27.9836],
+  "Marmara (Balıkesir)": [40.6219, 27.5925],
+  "Savaştepe (Balıkesir)": [39.3783, 27.6614],
+  "Sındırgı (Balıkesir)": [39.2378, 28.1706],
+  "Susurluk (Balıkesir)": [40.175, 28.1586],
+  "Büyükorhan (Bursa)": [39.7653, 28.9197],
+  "Gemlik (Bursa)": [40.4322, 29.1569],
+  "Gürsu (Bursa)": [40.2217, 29.1789],
+  "Harmancık (Bursa)": [39.6578, 29.1536],
+  "İnegöl (Bursa)": [40.0761, 29.5122],
+  "İznik (Bursa)": [40.4297, 29.7222],
+  "Karacabey (Bursa)": [40.2161, 28.3556],
+  "Keles (Bursa)": [39.9114, 29.2289],
+  "Kestel (Bursa)": [40.1961, 29.2211],
+  "Mudanya (Bursa)": [40.3747, 28.8844],
+  "Mustafakemalpaşa (Bursa)": [40.0433, 28.4031],
+  "Nilüfer (Bursa)": [40.2106, 28.9961],
+  "Orhaneli (Bursa)": [39.9036, 28.9906],
+  "Orhangazi (Bursa)": [40.4917, 29.3069],
+  "Osmangazi (Bursa)": [40.1936, 29.0606],
+  "Yenişehir (Bursa)": [40.2683, 29.6461],
+  "Yıldırım (Bursa)": [40.1944, 29.1108],
+  "Altınova (Yalova)": [40.6928, 29.5258],
+  "Armutlu (Yalova)": [40.5181, 28.8294],
+  "Çiftlikköy (Yalova)": [40.6283, 29.4119],
+  "Çınarcık (Yalova)": [40.6422, 29.1178],
+  "Termal (Yalova)": [40.5978, 29.2206],
+  "Başiskele (Kocaeli)": [40.7158, 29.8406],
+  "Çayırova (Kocaeli)": [40.8217, 29.3717],
+  "Darıca (Kocaeli)": [40.7681, 29.3739],
+  "Derince (Kocaeli)": [40.745, 29.8383],
+  "Dilovası (Kocaeli)": [40.7814, 29.5094],
+  "Gebze (Kocaeli)": [40.8028, 29.4311],
+  "Gölcük (Kocaeli)": [40.7106, 29.8278],
+  "İzmit (Kocaeli)": [40.7654, 29.9408],
+  "Kandıra (Kocaeli)": [41.0728, 30.1611],
+  "Karamürsel (Kocaeli)": [40.6919, 29.6069],
+  "Kartepe (Kocaeli)": [40.7083, 30.055],
+  "Körfez (Kocaeli)": [40.7678, 29.7856],
+  "Adapazarı (Sakarya)": [40.7861, 30.4011],
+  "Akyazı (Sakarya)": [40.6853, 30.6244],
+  "Arifiye (Sakarya)": [40.7308, 30.3986],
+  "Erenler (Sakarya)": [40.7667, 30.395],
+  "Ferizli (Sakarya)": [40.9467, 30.595],
+  "Geyve (Sakarya)": [40.5117, 30.2961],
+  "Hendek (Sakarya)": [40.7911, 30.7467],
+  "Karasu (Sakarya)": [41.1033, 30.6836],
+  "Kaynarca (Sakarya)": [41.0275, 30.7361],
+  "Kocaali (Sakarya)": [41.05, 30.8578],
+  "Pamukova (Sakarya)": [40.5033, 30.1594],
+  "Sapanca (Sakarya)": [40.6897, 30.2667],
+  "Serdivan (Sakarya)": [40.7567, 30.3906],
+  "Taraklı (Sakarya)": [40.3958, 30.4897],
+  "Akçakoca (Düzce)": [41.0886, 31.1139],
+  "Cumayeri (Düzce)": [40.8678, 30.9242],
+  "Çilimli (Düzce)": [40.8781, 31.3169],
+  "Gümüşova (Düzce)": [40.8806, 31.0072],
+  "Gölyaka (Düzce)": [40.7656, 31.3497],
+  "Kaynaşlı (Düzce)": [40.7783, 31.3769],
+  "Yığılca (Düzce)": [40.9906, 31.5158],
+  "Bozüyük (Bilecik)": [39.9058, 30.0408],
+  "Gölpazarı (Bilecik)": [40.2761, 30.3228],
+  "İnhisar (Bilecik)": [40.0433, 30.1722],
+  "Osmaneli (Bilecik)": [40.3631, 30.0133],
+  "Pazaryeri (Bilecik)": [39.9903, 29.9044],
+  "Söğüt (Bilecik)": [40.0203, 30.1889],
+  "Yenipazar (Bilecik)": [40.125, 29.8044],
+  "Dörtdivan (Bolu)": [40.8419, 31.8903],
+  "Gerede (Bolu)": [40.7942, 32.1978],
+  "Göynük (Bolu)": [40.3986, 30.7731],
+  "Kıbrıscık (Bolu)": [40.4922, 31.8625],
+  "Mengen (Bolu)": [41.0067, 32.2661],
+  "Mudurnu (Bolu)": [40.7253, 31.2125],
+  "Seben (Bolu)": [40.5933, 31.5908],
+  "Yeniçağa (Bolu)": [40.7553, 32.0236],
+  "Aliağa (İzmir)": [38.7997, 26.9731],
+  "Balçova (İzmir)": [38.3883, 27.0525],
+  "Bayındır (İzmir)": [38.2233, 27.6508],
+  "Bayraklı (İzmir)": [38.4597, 27.1656],
+  "Bergama (İzmir)": [39.1208, 27.1806],
+  "Beydağ (İzmir)": [38.0828, 28.1942],
+  "Bornova (İzmir)": [38.4681, 27.2197],
+  "Buca (İzmir)": [38.3831, 27.1825],
+  "Çeşme (İzmir)": [38.3214, 26.3022],
+  "Çiğli (İzmir)": [38.4897, 27.0661],
+  "Dikili (İzmir)": [39.0706, 26.8928],
+  "Foça (İzmir)": [38.6706, 26.7542],
+  "Gaziemir (İzmir)": [38.3197, 27.1283],
+  "Güzelbahçe (İzmir)": [38.3144, 26.9003],
+  "Karabağlar (İzmir)": [38.3728, 27.1356],
+  "Karaburun (İzmir)": [38.6344, 26.5158],
+  "Karşıyaka (İzmir)": [38.4611, 27.1103],
+  "Kemalpaşa (İzmir)": [38.4297, 27.4214],
+  "Kınık (İzmir)": [39.0933, 27.3789],
+  "Kiraz (İzmir)": [38.2325, 28.2022],
+  "Konak (İzmir)": [38.4189, 27.1281],
+  "Menderes (İzmir)": [38.2544, 27.1272],
+  "Menemen (İzmir)": [38.6106, 27.0667],
+  "Narlıdere (İzmir)": [38.3753, 26.9961],
+  "Ödemiş (İzmir)": [38.2256, 27.9681],
+  "Seferihisar (İzmir)": [38.1975, 26.8394],
+  "Selçuk (İzmir)": [37.9511, 27.3714],
+  "Tire (İzmir)": [38.0917, 27.7328],
+  "Torbalı (İzmir)": [38.1583, 27.3567],
+  "Urla (İzmir)": [38.3233, 26.7636],
+  "Ahmetli (Manisa)": [38.5211, 27.9356],
+  "Akhisar (Manisa)": [38.9183, 27.8394],
+  "Alaşehir (Manisa)": [38.3486, 28.5175],
+  "Demirci (Manisa)": [39.0433, 28.6611],
+  "Gölmarmara (Manisa)": [38.7153, 27.915],
+  "Gördes (Manisa)": [38.9344, 28.2894],
+  "Kırkağaç (Manisa)": [39.1031, 27.6711],
+  "Köprübaşı (Manisa)": [38.7242, 28.4203],
+  "Kula (Manisa)": [38.5478, 28.645],
+  "Salihli (Manisa)": [38.4822, 28.1383],
+  "Sarıgöl (Manisa)": [38.2397, 28.6972],
+  "Saruhanlı (Manisa)": [38.7275, 27.5697],
+  "Selendi (Manisa)": [38.7453, 28.8744],
+  "Soma (Manisa)": [39.1847, 27.6078],
+  "Turgutlu (Manisa)": [38.4997, 27.7008],
+  "Bozdoğan (Aydın)": [37.6717, 28.3083],
+  "Buharkent (Aydın)": [37.9578, 28.7378],
+  "Çine (Aydın)": [37.6128, 28.0575],
+  "Didim (Aydın)": [37.3697, 27.2703],
+  "Efeler (Aydın)": [37.856, 27.8416],
+  "Germencik (Aydın)": [37.8717, 27.6008],
+  "İncirliova (Aydın)": [37.8594, 27.6628],
+  "Karacasu (Aydın)": [37.7233, 28.6028],
+  "Karpuzlu (Aydın)": [37.5586, 27.8294],
+  "Koçarlı (Aydın)": [37.7642, 27.6931],
+  "Köşk (Aydın)": [37.8556, 28.0006],
+  "Kuşadası (Aydın)": [37.8578, 27.2583],
+  "Kuyucak (Aydın)": [37.9214, 28.4483],
+  "Nazilli (Aydın)": [37.9131, 28.3214],
+  "Söke (Aydın)": [37.7481, 27.4103],
+  "Sultanhisar (Aydın)": [37.8886, 28.1572],
+  "Yenipazar (Aydın)": [37.8125, 28.1942],
+  "Acıpayam (Denizli)": [37.4286, 29.3558],
+  "Babadağ (Denizli)": [37.8003, 28.8578],
+  "Baklan (Denizli)": [38.0228, 29.6133],
+  "Bekilli (Denizli)": [38.1372, 29.4617],
+  "Beyağaç (Denizli)": [37.2856, 29.0072],
+  "Bozkurt (Denizli)": [37.5872, 29.6244],
+  "Buldan (Denizli)": [38.0428, 28.8317],
+  "Çal (Denizli)": [38.0853, 29.3944],
+  "Çameli (Denizli)": [37.0703, 29.5031],
+  "Çardak (Denizli)": [37.8228, 30.1533],
+  "Çivril (Denizli)": [38.2994, 29.7331],
+  "Güney (Denizli)": [37.795, 29.4767],
+  "Honaz (Denizli)": [37.7647, 29.2697],
+  "Kale (Denizli)": [37.44, 28.8092],
+  "Merkezefendi (Denizli)": [37.7765, 29.0864],
+  "Pamukkale (Denizli)": [37.9228, 29.1178],
+  "Sarayköy (Denizli)": [37.9217, 28.9233],
+  "Serinhisar (Denizli)": [37.5878, 29.2703],
+  "Tavas (Denizli)": [37.5722, 28.6997],
+  "Bodrum (Muğla)": [37.0344, 27.4294],
+  "Dalaman (Muğla)": [36.77, 28.79],
+  "Datça (Muğla)": [36.7297, 27.6892],
+  "Fethiye (Muğla)": [36.6531, 29.1225],
+  "Kavaklıdere (Muğla)": [37.4678, 28.3858],
+  "Köyceğiz (Muğla)": [36.9733, 28.6844],
+  "Marmaris (Muğla)": [36.8558, 28.2722],
+  "Milas (Muğla)": [37.3178, 27.7878],
+  "Ortaca (Muğla)": [36.8358, 28.7644],
+  "Seydikemer (Muğla)": [36.8025, 29.4003],
+  "Ula (Muğla)": [37.1033, 28.4153],
+  "Yatağan (Muğla)": [37.3483, 28.1375],
+  "Başmakçı (Afyonkarahisar)": [37.8917, 30.0044],
+  "Bayat (Afyonkarahisar)": [38.9294, 30.3019],
+  "Bolvadin (Afyonkarahisar)": [38.7094, 31.0597],
+  "Çay (Afyonkarahisar)": [38.5942, 31.0144],
+  "Dazkırı (Afyonkarahisar)": [37.9819, 29.9422],
+  "Dinar (Afyonkarahisar)": [38.0703, 30.17],
+  "Emirdağ (Afyonkarahisar)": [39.0147, 31.1536],
+  "İhsaniye (Afyonkarahisar)": [38.9756, 30.2547],
+  "İscehisar (Afyonkarahisar)": [38.855, 30.7853],
+  "Kızılören (Afyonkarahisar)": [38.2547, 30.5703],
+  "Sandıklı (Afyonkarahisar)": [38.4733, 30.2636],
+  "Sinanpaşa (Afyonkarahisar)": [38.7583, 30.2528],
+  "Sultandağı (Afyonkarahisar)": [38.5394, 31.2328],
+  "Şuhut (Afyonkarahisar)": [38.5358, 30.5381],
+  "Altıntaş (Kütahya)": [39.0708, 30.1181],
+  "Aslanapa (Kütahya)": [39.2281, 29.8664],
+  "Çavdarhisar (Kütahya)": [39.1967, 29.6092],
+  "Domaniç (Kütahya)": [39.8053, 29.6053],
+  "Dumlupınar (Kütahya)": [38.8694, 29.6436],
+  "Emet (Kütahya)": [39.3375, 29.2558],
+  "Gediz (Kütahya)": [39.0439, 29.4075],
+  "Hisarcık (Kütahya)": [39.2494, 29.2194],
+  "Pazarlar (Kütahya)": [39.2572, 28.9036],
+  "Simav (Kütahya)": [39.0875, 28.9817],
+  "Şaphane (Kütahya)": [39.225, 29.2381],
+  "Tavşanlı (Kütahya)": [39.5478, 29.4906],
+  "Banaz (Uşak)": [38.7244, 29.7461],
+  "Eşme (Uşak)": [38.3953, 28.9719],
+  "Karahallı (Uşak)": [38.3178, 29.2597],
+  "Sivaslı (Uşak)": [38.5167, 29.6883],
+  "Ulubey (Uşak)": [38.4183, 29.2811],
+  "Akseki (Antalya)": [37.0467, 31.7931],
+  "Aksu (Antalya)": [36.9331, 30.8492],
+  "Alanya (Antalya)": [36.5436, 31.9994],
+  "Demre (Antalya)": [36.2444, 29.9839],
+  "Döşemealtı (Antalya)": [37.0236, 30.6394],
+  "Elmalı (Antalya)": [36.7333, 29.9167],
+  "Finike (Antalya)": [36.2975, 30.1517],
+  "Gazipaşa (Antalya)": [36.2706, 32.5128],
+  "Gündoğmuş (Antalya)": [36.8139, 32.015],
+  "İbradı (Antalya)": [37.0736, 31.6578],
+  "Kaş (Antalya)": [36.2014, 29.6408],
+  "Kemer (Antalya)": [36.5994, 30.5581],
+  "Kepez (Antalya)": [37.0028, 30.7317],
+  "Konyaaltı (Antalya)": [36.89, 30.6317],
+  "Kumluca (Antalya)": [36.3683, 30.2825],
+  "Manavgat (Antalya)": [36.7869, 31.4425],
+  "Muratpaşa (Antalya)": [36.8881, 30.7003],
+  "Serik (Antalya)": [36.9239, 31.1003],
+  "Ağlasun (Burdur)": [37.6536, 30.5275],
+  "Bucak (Burdur)": [37.4592, 30.5939],
+  "Çavdır (Burdur)": [37.1556, 29.7742],
+  "Gölhisar (Burdur)": [37.1478, 29.5078],
+  "Karamanlı (Burdur)": [37.3789, 29.8219],
+  "Tefenni (Burdur)": [37.3158, 29.7747],
+  "Yeşilova (Burdur)": [37.5033, 29.7583],
+  "Atabey (Isparta)": [37.9506, 30.6722],
+  "Eğirdir (Isparta)": [37.8742, 30.8569],
+  "Gelendost (Isparta)": [38.1169, 30.9986],
+  "Gönen (Isparta)": [38.105, 30.5608],
+  "Keçiborlu (Isparta)": [37.9611, 30.3175],
+  "Senirkent (Isparta)": [38.1003, 30.5531],
+  "Sütçüler (Isparta)": [37.5344, 30.9908],
+  "Şarkikaraağaç (Isparta)": [38.305, 31.3733],
+  "Uluborlu (Isparta)": [38.0939, 30.4514],
+  "Yalvaç (Isparta)": [38.2983, 31.1744],
+  "Anamur (Mersin)": [36.0786, 32.8411],
+  "Aydıncık (Mersin)": [36.1461, 33.3183],
+  "Bozyazı (Mersin)": [36.1044, 32.9619],
+  "Erdemli (Mersin)": [36.6094, 34.3097],
+  "Gülnar (Mersin)": [36.5117, 33.3967],
+  "Mezitli (Mersin)": [36.7972, 34.6481],
+  "Mut (Mersin)": [36.6458, 33.4389],
+  "Silifke (Mersin)": [36.3778, 33.9297],
+  "Tarsus (Mersin)": [36.9222, 34.8931],
+  "Toroslar (Mersin)": [36.8617, 34.5628],
+  "Yenişehir (Mersin)": [36.8317, 34.6092],
+  "Aladağ (Adana)": [37.5542, 35.3992],
+  "Ceyhan (Adana)": [37.0253, 35.8094],
+  "Feke (Adana)": [37.8117, 35.9139],
+  "İmamoğlu (Adana)": [37.2897, 35.6464],
+  "Karaisalı (Adana)": [37.2528, 35.0711],
+  "Karataş (Adana)": [36.5631, 35.3786],
+  "Kozan (Adana)": [37.4514, 35.8131],
+  "Pozantı (Adana)": [37.4261, 34.8817],
+  "Saimbeyli (Adana)": [37.9811, 36.0931],
+  "Sarıçam (Adana)": [37.0467, 35.4483],
+  "Seyhan (Adana)": [37.0128, 35.3297],
+  "Tufanbeyli (Adana)": [38.2728, 36.2233],
+  "Yumurtalık (Adana)": [36.7686, 35.7939],
+  "Yüreğir (Adana)": [36.9778, 35.4036],
+  "Altınözü (Hatay)": [36.0711, 36.235],
+  "Antakya (Hatay)": [36.2061, 36.1611],
+  "Arsuz (Hatay)": [36.415, 35.8883],
+  "Belen (Hatay)": [36.4944, 36.1936],
+  "Defne (Hatay)": [36.2289, 36.1736],
+  "Dörtyol (Hatay)": [36.8428, 36.2239],
+  "Erzin (Hatay)": [36.9531, 36.2011],
+  "Hassa (Hatay)": [36.7972, 36.4997],
+  "İskenderun (Hatay)": [36.5869, 36.1658],
+  "Kırıkhan (Hatay)": [36.5028, 36.3561],
+  "Kumlu (Hatay)": [36.6236, 36.3533],
+  "Payas (Hatay)": [36.7408, 36.2394],
+  "Reyhanlı (Hatay)": [36.2681, 36.5636],
+  "Samandağ (Hatay)": [36.0781, 35.9806],
+  "Yayladağı (Hatay)": [35.9031, 36.0561],
+  "Afşin (Kahramanmaraş)": [38.2508, 36.9147],
+  "Andırın (Kahramanmaraş)": [37.5747, 36.3539],
+  "Dulkadiroğlu (Kahramanmaraş)": [37.5858, 36.9371],
+  "Elbistan (Kahramanmaraş)": [38.2047, 37.1933],
+  "Göksun (Kahramanmaraş)": [38.0217, 36.4972],
+  "Nurhak (Kahramanmaraş)": [37.9633, 36.7381],
+  "Onikişubat (Kahramanmaraş)": [37.5858, 36.9371],
+  "Pazarcık (Kahramanmaraş)": [37.4906, 37.2922],
+  "Türkoğlu (Kahramanmaraş)": [37.3831, 36.8519],
+  "Bahçe (Osmaniye)": [37.1972, 36.5822],
+  "Düziçi (Osmaniye)": [37.2358, 36.4628],
+  "Kadirli (Osmaniye)": [37.3703, 36.0872],
+  "Toprakkale (Osmaniye)": [37.0592, 36.1433],
+  "Alaplı (Zonguldak)": [41.1628, 31.5997],
+  "Çaycuma (Zonguldak)": [41.4169, 32.0908],
+  "Devrek (Zonguldak)": [41.2244, 31.9586],
+  "Ereğli (Zonguldak)": [41.2769, 31.4211],
+  "Gökçebey (Zonguldak)": [41.3339, 32.1431],
+  "Amasra (Bartın)": [41.7481, 32.3847],
+  "Kurucaşile (Bartın)": [41.8278, 32.7219],
+  "Ulus (Bartın)": [41.5822, 32.6417],
+  "Eflani (Karabük)": [41.4236, 32.9511],
+  "Eskipazar (Karabük)": [40.8989, 32.7328],
+  "Safranbolu (Karabük)": [41.2528, 32.6903],
+  "Yenice (Karabük)": [41.2011, 32.3428],
+  "Abana (Kastamonu)": [41.9794, 34.01],
+  "Araç (Kastamonu)": [41.2461, 33.3353],
+  "Azdavay (Kastamonu)": [41.6683, 33.3183],
+  "Cide (Kastamonu)": [41.8906, 33.355],
+  "Daday (Kastamonu)": [41.4772, 33.4611],
+  "Devrekani (Kastamonu)": [41.6028, 33.8453],
+  "İnebolu (Kastamonu)": [41.9772, 33.7578],
+  "Küre (Kastamonu)": [41.7961, 33.7139],
+  "Taşköprü (Kastamonu)": [41.5178, 34.2128],
+  "Tosya (Kastamonu)": [41.0161, 34.0328],
+  "Ayancık (Sinop)": [41.9478, 34.5917],
+  "Boyabat (Sinop)": [41.4697, 34.7667],
+  "Durağan (Sinop)": [41.4044, 35.0469],
+  "Erfelek (Sinop)": [41.8736, 34.9031],
+  "Gerze (Sinop)": [41.8078, 35.1986],
+  "Türkeli (Sinop)": [41.9506, 34.3619],
+  "Alaçam (Samsun)": [41.5992, 35.5942],
+  "Atakum (Samsun)": [41.3258, 36.2531],
+  "Bafra (Samsun)": [41.5658, 35.9053],
+  "Canik (Samsun)": [41.2961, 36.3656],
+  "Çarşamba (Samsun)": [41.1997, 36.7286],
+  "Havza (Samsun)": [40.9719, 35.6603],
+  "İlkadım (Samsun)": [41.2806, 36.3303],
+  "Kavak (Samsun)": [41.0756, 36.0428],
+  "Ladik (Samsun)": [40.9167, 35.9031],
+  "Tekkeköy (Samsun)": [41.1944, 36.4611],
+  "Terme (Samsun)": [41.2028, 36.9781],
+  "Vezirköprü (Samsun)": [41.1417, 35.4567],
+  "Yakakent (Samsun)": [41.6386, 35.5122],
+  "Akkuş (Ordu)": [40.7942, 37.0136],
+  "Altınordu (Ordu)": [40.9861, 37.8797],
+  "Aybastı (Ordu)": [40.6856, 37.3933],
+  "Fatsa (Ordu)": [41.0339, 37.5036],
+  "Gölköy (Ordu)": [40.6542, 37.6331],
+  "Gülyalı (Ordu)": [40.9358, 38.1069],
+  "Korgan (Ordu)": [40.8192, 37.2281],
+  "Kumru (Ordu)": [40.8783, 37.2428],
+  "Mesudiye (Ordu)": [40.4819, 37.9047],
+  "Perşembe (Ordu)": [41.0642, 37.7686],
+  "Ulubey (Ordu)": [40.6533, 38.1461],
+  "Ünye (Ordu)": [41.1344, 37.2928],
+  "Alucra (Giresun)": [40.3219, 38.7756],
+  "Bulancak (Giresun)": [40.9358, 38.2336],
+  "Espiye (Giresun)": [40.9458, 38.7172],
+  "Görele (Giresun)": [40.9983, 39.0286],
+  "Keşap (Giresun)": [40.9503, 38.4817],
+  "Şebinkarahisar (Giresun)": [40.2861, 38.4272],
+  "Tirebolu (Giresun)": [40.9931, 38.8169],
+  "Akçaabat (Trabzon)": [41.0197, 39.5636],
+  "Araklı (Trabzon)": [40.9406, 40.0722],
+  "Arsin (Trabzon)": [40.9869, 39.9256],
+  "Beşikdüzü (Trabzon)": [41.0528, 39.2328],
+  "Çaykara (Trabzon)": [40.7381, 40.2325],
+  "Maçka (Trabzon)": [40.8169, 39.6172],
+  "Of (Trabzon)": [40.9589, 40.2511],
+  "Sürmene (Trabzon)": [40.9086, 40.1131],
+  "Tonya (Trabzon)": [40.8694, 39.2889],
+  "Vakfıkebir (Trabzon)": [41.0494, 39.2803],
+  "Yomra (Trabzon)": [40.9778, 39.8536],
+  "Ardeşen (Rize)": [41.1878, 40.9797],
+  "Çayeli (Rize)": [41.0819, 40.7214],
+  "Fındıklı (Rize)": [41.2183, 41.1369],
+  "İkizdere (Rize)": [40.7853, 40.5597],
+  "İyidere (Rize)": [41.1344, 40.8964],
+  "Pazar (Rize)": [41.1847, 40.8819],
+  "Ardanuç (Artvin)": [41.1153, 42.0644],
+  "Arhavi (Artvin)": [41.3553, 41.2997],
+  "Borçka (Artvin)": [41.3681, 41.6836],
+  "Hopa (Artvin)": [41.4111, 41.4261],
+  "Şavşat (Artvin)": [41.2489, 42.3619],
+  "Yusufeli (Artvin)": [40.8261, 41.5239],
+  "Kelkit (Gümüşhane)": [40.1261, 39.4433],
+  "Köse (Gümüşhane)": [40.2044, 39.6825],
+  "Kürtün (Gümüşhane)": [40.5753, 39.6208],
+  "Şiran (Gümüşhane)": [39.9203, 38.9522],
+  "Torul (Gümüşhane)": [40.5614, 39.2961],
+  "Aydıntepe (Bayburt)": [40.1553, 40.1219],
+  "Demirözü (Bayburt)": [40.0494, 39.7428],
+  "Göynücek (Amasya)": [40.3933, 35.5361],
+  "Gümüşhacıköy (Amasya)": [40.8708, 35.2169],
+  "Merzifon (Amasya)": [40.8758, 35.4606],
+  "Suluova (Amasya)": [40.8381, 35.6556],
+  "Taşova (Amasya)": [40.7519, 36.3269],
+  "Almus (Tokat)": [40.375, 36.9],
+  "Erbaa (Tokat)": [40.6686, 36.5631],
+  "Niksar (Tokat)": [40.5978, 36.9497],
+  "Reşadiye (Tokat)": [40.3883, 37.3278],
+  "Turhal (Tokat)": [40.3878, 36.0808],
+  "Zile (Tokat)": [40.3047, 35.8842],
+  "Alaca (Çorum)": [40.1694, 34.85],
+  "Boğazkale (Çorum)": [40.0214, 34.6172],
+  "İskilip (Çorum)": [40.7344, 34.4703],
+  "Kargı (Çorum)": [41.1397, 34.8539],
+  "Mecitözü (Çorum)": [40.5292, 34.9228],
+  "Osmancık (Çorum)": [40.9728, 34.7994],
+  "Sungurlu (Çorum)": [40.1664, 34.3733],
+  "Akyurt (Ankara)": [40.1378, 33.0781],
+  "Altındağ (Ankara)": [39.9511, 32.8767],
+  "Ayaş (Ankara)": [40.015, 32.3372],
+  "Bala (Ankara)": [39.5606, 33.11],
+  "Beypazarı (Ankara)": [40.1694, 31.9214],
+  "Çankaya (Ankara)": [39.8906, 32.8469],
+  "Çubuk (Ankara)": [40.2381, 33.0333],
+  "Elmadağ (Ankara)": [39.9192, 33.2319],
+  "Etimesgut (Ankara)": [39.9614, 32.6822],
+  "Gölbaşı (Ankara)": [39.7917, 32.8022],
+  "Haymana (Ankara)": [39.4333, 32.4978],
+  "Kahramankazan (Ankara)": [40.2281, 32.6872],
+  "Keçiören (Ankara)": [40.0272, 32.8553],
+  "Kızılcahamam (Ankara)": [40.4694, 32.6519],
+  "Mamak (Ankara)": [39.9217, 32.9297],
+  "Nallıhan (Ankara)": [40.1878, 31.3514],
+  "Polatlı (Ankara)": [39.5831, 32.1472],
+  "Pursaklar (Ankara)": [40.0381, 33.0289],
+  "Sincan (Ankara)": [39.9758, 32.5803],
+  "Şereflikoçhisar (Ankara)": [38.9428, 33.5397],
+  "Yenimahalle (Ankara)": [40.0008, 32.7992],
+  "Alpu (Eskişehir)": [39.8208, 31.0347],
+  "Beylikova (Eskişehir)": [39.9044, 31.3494],
+  "Çifteler (Eskişehir)": [39.3775, 31.0286],
+  "Han (Eskişehir)": [39.5878, 30.9417],
+  "İnönü (Eskişehir)": [39.8369, 30.1522],
+  "Mahmudiye (Eskişehir)": [39.5289, 31.1653],
+  "Mihalıççık (Eskişehir)": [39.8736, 31.56],
+  "Sarıcakaya (Eskişehir)": [40.0286, 30.5611],
+  "Seyitgazi (Eskişehir)": [39.4467, 30.6978],
+  "Sivrihisar (Eskişehir)": [39.4508, 31.5419],
+  "Akşehir (Konya)": [38.3558, 31.4192],
+  "Beyşehir (Konya)": [37.6747, 31.7247],
+  "Bozkır (Konya)": [37.1908, 32.2408],
+  "Cihanbeyli (Konya)": [38.6528, 32.9233],
+  "Çumra (Konya)": [37.5708, 32.7758],
+  "Ereğli (Konya)": [37.5183, 34.0483],
+  "Hadim (Konya)": [36.9842, 32.4558],
+  "Ilgın (Konya)": [38.2817, 31.9194],
+  "Kadınhanı (Konya)": [38.2369, 32.2119],
+  "Karapınar (Konya)": [37.7183, 33.5553],
+  "Kulu (Konya)": [38.9244, 33.0811],
+  "Sarayönü (Konya)": [38.2653, 32.4011],
+  "Seydişehir (Konya)": [37.4189, 31.8489],
+  "Yunak (Konya)": [38.8203, 31.7264],
+  "Bünyan (Kayseri)": [38.8478, 35.8617],
+  "Develi (Kayseri)": [38.3853, 35.4911],
+  "İncesu (Kayseri)": [38.6281, 35.1753],
+  "Kocasinan (Kayseri)": [38.7197, 35.5225],
+  "Melikgazi (Kayseri)": [38.7272, 35.4722],
+  "Pınarbaşı (Kayseri)": [38.7242, 36.3964],
+  "Talas (Kayseri)": [38.6975, 35.5483],
+  "Tomarza (Kayseri)": [38.4483, 35.7978],
+  "Yahyalı (Kayseri)": [38.1011, 35.3553],
+  "Divriği (Sivas)": [39.3722, 38.1117],
+  "Gemerek (Sivas)": [39.1886, 36.0814],
+  "Gürun (Sivas)": [38.7153, 37.2742],
+  "Hafik (Sivas)": [39.8519, 37.4072],
+  "İmranlı (Sivas)": [39.8803, 38.0981],
+  "Kangal (Sivas)": [39.2344, 37.3903],
+  "Koyulhisar (Sivas)": [40.3128, 37.8272],
+  "Suşehri (Sivas)": [40.1686, 38.0864],
+  "Yıldızeli (Sivas)": [39.8567, 36.5919],
+  "Zara (Sivas)": [39.8919, 37.7522],
+  "Akdağmadeni (Yozgat)": [39.6608, 35.8844],
+  "Boğazlıyan (Yozgat)": [39.1911, 35.2428],
+  "Çekerek (Yozgat)": [40.0731, 35.4897],
+  "Sarıkaya (Yozgat)": [39.485, 35.3772],
+  "Sorgun (Yozgat)": [39.8111, 35.1842],
+  "Yerköy (Yozgat)": [39.6381, 34.4672],
+  "Delice (Kırıkkale)": [39.9492, 33.9175],
+  "Keskin (Kırıkkale)": [39.6728, 33.6161],
+  "Sulakyurt (Kırıkkale)": [40.1667, 33.3597],
+  "Boztepe (Kırşehir)": [39.1111, 34.4969],
+  "Çiçekdağı (Kırşehir)": [39.6003, 34.4083],
+  "Kaman (Kırşehir)": [39.3556, 33.7242],
+  "Mucur (Kırşehir)": [38.9953, 34.38],
+  "Avanos (Nevşehir)": [38.7153, 34.8458],
+  "Derinkuyu (Nevşehir)": [38.3731, 34.7356],
+  "Gülşehir (Nevşehir)": [38.7381, 34.6208],
+  "Hacıbektaş (Nevşehir)": [38.9419, 34.5583],
+  "Ürgüp (Nevşehir)": [38.6344, 34.9133],
+  "Eskil (Aksaray)": [38.5678, 33.7297],
+  "Güzelyurt (Aksaray)": [38.2006, 34.36],
+  "Ortaköy (Aksaray)": [38.7239, 34.0483],
+  "Bor (Niğde)": [37.8911, 34.5506],
+  "Çamardı (Niğde)": [37.7981, 34.9878],
+  "Ulukışla (Niğde)": [37.5567, 34.4869],
+  "Ermenek (Karaman)": [36.6375, 32.8967],
+  "Kazımkarabekir (Karaman)": [37.2342, 33.2783],
+  "Çerkeş (Çankırı)": [40.8131, 32.8942],
+  "Ilgaz (Çankırı)": [40.9181, 33.6153],
+  "Kurşunlu (Çankırı)": [40.8378, 33.2536],
+  "Tosya (Çankırı)": [41.0161, 34.0328],
+  "Aşkale (Erzurum)": [39.9222, 40.6881],
+  "Çat (Erzurum)": [39.6708, 41.0639],
+  "Hınıs (Erzurum)": [39.3669, 41.6933],
+  "Horasan (Erzurum)": [40.0431, 42.1758],
+  "İspir (Erzurum)": [40.4869, 40.9908],
+  "Narman (Erzurum)": [40.3703, 41.8731],
+  "Oltu (Erzurum)": [40.5483, 41.9947],
+  "Pasinler (Erzurum)": [39.9797, 41.6739],
+  "Tekman (Erzurum)": [39.6467, 41.4947],
+  "Tortum (Erzurum)": [40.2994, 41.5578],
+  "Çayırlı (Erzincan)": [39.3811, 40.0219],
+  "İliç (Erzincan)": [39.4567, 38.5644],
+  "Kemah (Erzincan)": [39.5917, 38.8914],
+  "Kemaliye (Erzincan)": [39.2644, 38.4947],
+  "Refahiye (Erzincan)": [39.9028, 38.7708],
+  "Tercan (Erzincan)": [39.7828, 40.3906],
+  "Üzümlü (Erzincan)": [39.7192, 39.2581],
+  "Akçadağ (Malatya)": [38.3453, 37.9689],
+  "Arapgir (Malatya)": [39.0411, 38.4903],
+  "Battalgazi (Malatya)": [38.3558, 38.3089],
+  "Darende (Malatya)": [38.5578, 37.5075],
+  "Doğanşehir (Malatya)": [37.8753, 37.8817],
+  "Doğanyol (Malatya)": [38.5236, 38.1039],
+  "Hekimhan (Malatya)": [38.8192, 37.9297],
+  "Kale (Malatya)": [37.5725, 37.8147],
+  "Pütürge (Malatya)": [38.3681, 38.8683],
+  "Yeşilyurt (Malatya)": [38.3194, 38.2931],
+  "Ağın (Elazığ)": [38.9519, 38.7128],
+  "Arıcak (Elazığ)": [38.6133, 40.0142],
+  "Baskil (Elazığ)": [38.5747, 38.8461],
+  "Karakoçan (Elazığ)": [38.9533, 40.0419],
+  "Keban (Elazığ)": [38.7961, 38.7533],
+  "Kovancılar (Elazığ)": [38.7186, 40.2294],
+  "Maden (Elazığ)": [38.3894, 39.6722],
+  "Palu (Elazığ)": [38.6944, 39.9322],
+  "Sivrice (Elazığ)": [38.4511, 39.3128],
+  "Çemişgezek (Tunceli)": [39.0392, 38.9161],
+  "Hozat (Tunceli)": [39.1083, 39.3656],
+  "Mazgirt (Tunceli)": [39.0606, 39.5917],
+  "Ovacık (Tunceli)": [39.3619, 39.2972],
+  "Pertek (Tunceli)": [38.8561, 39.3197],
+  "Pülümür (Tunceli)": [39.4875, 39.8994],
+  "Genç (Bingöl)": [38.7439, 40.5697],
+  "Karlıova (Bingöl)": [39.3022, 41.0089],
+  "Kiğı (Bingöl)": [39.3022, 40.3017],
+  "Solhan (Bingöl)": [38.9656, 41.0544],
+  "Bulanık (Muş)": [38.9478, 42.2656],
+  "Malazgirt (Muş)": [39.145, 42.5317],
+  "Varto (Muş)": [39.1714, 41.455],
+  "Adilcevaz (Bitlis)": [38.7972, 42.7319],
+  "Ahlat (Bitlis)": [38.7522, 42.4769],
+  "Hizan (Bitlis)": [38.2269, 42.4192],
+  "Tatvan (Bitlis)": [38.5044, 42.2817],
+  "Başkale (Van)": [38.0511, 43.9875],
+  "Çaldıran (Van)": [39.1461, 43.9203],
+  "Edremit (Van)": [38.3817, 43.3233],
+  "Erciş (Van)": [38.6483, 43.3583],
+  "Gevaş (Van)": [38.2953, 43.0989],
+  "Muradiye (Van)": [38.9914, 43.7328],
+  "Özalp (Van)": [38.6561, 44.0733],
+  "Çukurca (Hakkari)": [37.2544, 43.6094],
+  "Şemdinli (Hakkari)": [37.3056, 44.5739],
+  "Yüksekova (Hakkari)": [37.5717, 44.2769],
+  "Diyadin (Ağrı)": [39.5461, 43.6786],
+  "Doğubayazıt (Ağrı)": [39.5469, 44.0883],
+  "Eleşkirt (Ağrı)": [39.7886, 42.6753],
+  "Patnos (Ağrı)": [39.2369, 42.865],
+  "Tutak (Ağrı)": [39.5408, 42.7769],
+  "Aralık (Iğdır)": [39.8733, 44.5211],
+  "Karakoyunlu (Iğdır)": [39.9711, 43.6042],
+  "Tuzluca (Iğdır)": [40.0561, 43.6586],
+  "Çıldır (Ardahan)": [41.1325, 43.1308],
+  "Göle (Ardahan)": [40.8, 42.6],
+  "Hanak (Ardahan)": [41.2019, 42.8589],
+  "Posof (Ardahan)": [41.4994, 42.7214],
+  "Arpaçay (Kars)": [40.8444, 43.3317],
+  "Digor (Kars)": [40.3747, 43.4147],
+  "Kağızman (Kars)": [40.1483, 43.125],
+  "Sarıkamış (Kars)": [40.3347, 42.5883],
+  "Araban (Gaziantep)": [37.4253, 37.6875],
+  "İslahiye (Gaziantep)": [37.0228, 36.6394],
+  "Karkamış (Gaziantep)": [36.8342, 37.9972],
+  "Nurdağı (Gaziantep)": [37.1772, 36.7331],
+  "Oğuzeli (Gaziantep)": [36.9561, 37.4972],
+  "Yavuzeli (Gaziantep)": [37.3019, 37.5714],
+  "Besni (Adıyaman)": [37.6928, 37.8564],
+  "Gölbaşı (Adıyaman)": [37.7769, 37.6453],
+  "Kahta (Adıyaman)": [37.7733, 38.6239],
+  "Samsat (Adıyaman)": [37.5867, 38.4783],
+  "Sincik (Adıyaman)": [38.0258, 38.6161],
+  "Akçakale (Şanlıurfa)": [36.7144, 38.9456],
+  "Birecik (Şanlıurfa)": [37.0236, 37.9764],
+  "Bozova (Şanlıurfa)": [37.3681, 38.5283],
+  "Ceylanpınar (Şanlıurfa)": [36.8453, 40.0417],
+  "Halfeti (Şanlıurfa)": [37.2522, 37.8667],
+  "Harran (Şanlıurfa)": [36.8617, 39.0194],
+  "Hilvan (Şanlıurfa)": [37.5742, 38.9658],
+  "Siverek (Şanlıurfa)": [37.7531, 39.32],
+  "Suruç (Şanlıurfa)": [36.9786, 38.4272],
+  "Viranşehir (Şanlıurfa)": [37.2358, 39.7658],
+  "Bismil (Diyarbakır)": [37.8575, 40.6594],
+  "Çermik (Diyarbakır)": [38.1364, 39.4536],
+  "Çınar (Diyarbakır)": [37.7253, 40.4117],
+  "Dicle (Diyarbakır)": [38.3656, 40.0728],
+  "Ergani (Diyarbakır)": [38.2686, 39.7592],
+  "Hani (Diyarbakır)": [38.4031, 40.3928],
+  "Lice (Diyarbakır)": [38.4656, 40.6567],
+  "Silvan (Diyarbakır)": [38.1408, 41.01],
+  "Beşiri (Batman)": [37.9139, 41.2939],
+  "Hasankeyf (Batman)": [37.7117, 41.4083],
+  "Kozluk (Batman)": [38.1917, 41.4889],
+  "Sason (Batman)": [38.2831, 41.6558],
+  "Baykan (Siirt)": [38.1667, 41.7667],
+  "Eruh (Siirt)": [37.745, 42.17],
+  "Kurtalan (Siirt)": [37.9267, 41.7233],
+  "Pervari (Siirt)": [37.9508, 42.5175],
+  "Derik (Mardin)": [37.3617, 40.2836],
+  "Kızıltepe (Mardin)": [37.1928, 40.5861],
+  "Midyat (Mardin)": [37.4225, 41.34],
+  "Nusaybin (Mardin)": [37.0783, 41.2111],
+  "Savur (Mardin)": [37.53, 40.8889],
+  "Cizre (Şırnak)": [37.3264, 42.1936],
+  "İdil (Şırnak)": [37.3367, 41.8914],
+  "Silopi (Şırnak)": [37.2508, 42.4736],
+  "Uludere (Şırnak)": [37.4311, 43.0564],
+  "Elbeyli (Kilis)": [36.82, 37.5633],
+  "Musabeyli (Kilis)": [36.8833, 37.1994],
+  "Polateli (Kilis)": [36.9069, 37.3808]
+};
+
+/* ============================================================
+   ILCE-BAZLI IL TESPITI
+   706 ilce merkez koordinati arasindan en yakini bulunur; o ilcenin
+   bagli oldugu il (parantez ici) hem il rozeti hem de ekrandaki
+   merkez ussu metni icin TEK ve tutarli kaynak olarak kullanilir.
+   Il sinirlarina bakan ayri bir sistemle CAKISMA riski olmadigi icin
+   (ör. Tuzla/Kocaeli gibi neredeyse bitisik il sinirlarinda) bu yontem
+   daha guvenilir sonuc verir.
+   ============================================================ */
+function enYakinIlce(lat, lon) {
+  if (isNaN(lat) || isNaN(lon)) return null;
+  let enYakin = null;
+  let enKisaMesafe = Infinity;
+  for (const ilceTam in ILCELER) {
+    const d = Math.sqrt((lat - ILCELER[ilceTam][0]) ** 2 + (lon - ILCELER[ilceTam][1]) ** 2);
+    if (d < enKisaMesafe) { enKisaMesafe = d; enYakin = ilceTam; }
+  }
+  return enYakin;
+}
+
+function ilceTamAdindanParcala(ilceTam) {
+  if (!ilceTam) return { ilce: null, il: null };
+  const parantezIndex = ilceTam.indexOf(' (');
+  if (parantezIndex === -1) return { ilce: ilceTam, il: null };
+  const ilce = ilceTam.slice(0, parantezIndex);
+  const il = ilceTam.slice(parantezIndex + 2, ilceTam.length - 1);
+  return { ilce, il };
+}
+
+function timeAgo(ts) {
+  const diff = Date.now() - ts;
+  const min = Math.floor(diff/60000);
+  if (min < 60) return min + ' dk önce';
+  const hr = Math.floor(min/60);
+  if (hr < 24) return hr + ' sa önce';
+  return Math.floor(hr/24) + ' gün önce';
+}
+
+function magClass(m) { return m >= 4 ? 'h' : m >= 3 ? 'm' : 'l'; }
+
+let allEqs = [];
+let last24h = [];
+let topWeek = [];
+
+async function fetchKandilli() {
+  try {
+    const res = await fetch('/api/analyze');
+    const json = await res.json();
+    const events = json.events || [];
+    const now = Date.now();
+    const dayAgo = now - 24*60*60*1000;
+
+    
+    const prevIds = new Set(allEqs.map(e => e.id).filter(Boolean));
+    const isFirstLoad = allEqs.length === 0;
+
+    allEqs = events.map(e => {
+      const lat = parseFloat(e.latitude);
+      const lon = parseFloat(e.longitude);
+      const ilceTam = enYakinIlce(lat, lon);
+      const { ilce, il } = ilceTamAdindanParcala(ilceTam);
+      const yer = il
+        ? (ilce + ' (' + il + ')')
+        : (e.location || (e.district ? e.district + (e.province ? ' (' + e.province + ')' : '') : '') || '');
+      return {
+        lat, lon,
+        depth: parseFloat(e.depth),
+        mag: parseFloat(e.magnitude),
+        id: e.location + '|' + e.date,
+        place: yer,
+        province: il ? normProv(il) : normProv(e.province),
+        ts: new Date(e.date || 0).getTime()
+      };
+    }).filter(e => !isNaN(e.ts));
+    last24h = allEqs.filter(e => e.ts > dayAgo);
+    topWeek = [...allEqs].sort((a,b) => b.mag - a.mag).slice(0, 8);
+    updateHeader();
+    updateTicker();
+    buildDropdowns();
+    updateRiskDots();
+    if (!isFirstLoad) flashNewQuakes(prevIds);
+  } catch(e) {
+    console.warn('AFAD bağlantı hatası, demo veri kullanılıyor:', e);
+    loadDemoData();
+  }
+}
+
+
+function updateHeader() {
+  document.getElementById('cnt24').textContent = last24h.length + ' deprem';
+  const biggest = last24h.sort((a,b) => b.mag - a.mag)[0];
+  document.getElementById('bigMag').textContent = biggest ? 'M ' + biggest.mag.toFixed(1) : '—';
+}
+
+let tickerOffset = 0;
+let tickerSonKare = null;
+const TICKER_HIZ = 40; // saniyede piksel
+
+function tickerKareAt(ts) {
+  if (tickerSonKare === null) tickerSonKare = ts;
+  const dt = (ts - tickerSonKare) / 1000;
+  tickerSonKare = ts;
+  const tt = document.getElementById('ttrack');
+  if (tt) {
+    const yarimGenislik = tt.scrollWidth / 2;
+    if (yarimGenislik > 0) {
+      tickerOffset -= TICKER_HIZ * dt;
+      if (tickerOffset <= -yarimGenislik) tickerOffset += yarimGenislik;
+      tt.style.transform = 'translateX(' + tickerOffset + 'px)';
+    }
+  }
+  requestAnimationFrame(tickerKareAt);
+}
+requestAnimationFrame(tickerKareAt);
+
+function updateTicker() {
+  const recent = [...last24h].sort((a,b) => b.ts - a.ts).slice(0, 12);
+  const tt = document.getElementById('ttrack');
+  const items = [...recent, ...recent];
+  tt.innerHTML = items.map(d => `
+    <span class="t-item">
+      <span style="width:5px;height:5px;border-radius:50%;background:${d.mag>=4?'var(--red2)':d.mag>=3?'var(--orange)':'var(--text3)'};flex-shrink:0;display:inline-block"></span>
+      <span class="t-mag ${magClass(d.mag)}">M ${d.mag.toFixed(1)}</span>
+      <span>${d.place}</span>
+      <span style="color:var(--text3)">· ${timeAgo(d.ts)}</span>
+    </span>`).join('');
+}
+
+function buildDropdowns() {
+  const d24 = document.getElementById('drop24');
+  const dBig = document.getElementById('dropBig');
+  const sorted24 = [...last24h].sort((a,b) => b.ts - a.ts);
+
+  d24.innerHTML = '<div class="hdrop-title">Son 24 Saat — Tüm Hareketler</div>' +
+    sorted24.map(d => `
+      <div class="ditem">
+        <div class="dmag ${magClass(d.mag)}">M ${d.mag.toFixed(1)}</div>
+        <div class="dinfo"><div class="dloc">${d.place}</div><div class="dtime">${timeAgo(d.ts)}</div></div>
+        <div class="ddepth">${d.depth} km</div>
+      </div>`).join('');
+
+  dBig.innerHTML = '<div class="hdrop-title">Bu Haftanın En Büyükleri</div>' +
+    topWeek.map(d => `
+      <div class="ditem">
+        <div class="dmag ${magClass(d.mag)}">M ${d.mag.toFixed(1)}</div>
+        <div class="dinfo"><div class="dloc">${d.place}</div><div class="dtime">${timeAgo(d.ts)}</div></div>
+        <div class="ddepth">${d.depth} km</div>
+      </div>`).join('');
+}
+
+
+const seenIds = new Set();
+
+function flashNewQuakes(prevIds) {
+  
+  if (seenIds.size === 0) {
+    allEqs.forEach(e => e.id && seenIds.add(e.id));
+    return;
+  }
+  const newEqs = allEqs.filter(e => e.id && !seenIds.has(e.id));
+  allEqs.forEach(e => e.id && seenIds.add(e.id));
+  if (!newEqs.length) return;
+
+  const affectedProvs = new Set(newEqs.map(e => normProv(e.province)).filter(Boolean));
+  affectedProvs.forEach(prov => {
+    document.querySelectorAll('.prov-pill').forEach(pill => {
+      const pid = pill.dataset.id;
+      const pillProv = normProv(PROV_MAP[pid] || pid);
+      if (pillProv === prov) {
+        pill.classList.add('new-quake');
+        setTimeout(() => pill.classList.remove('new-quake'), 5000);
+      }
+    });
+  });
+}
+
+
+function getEqsForCity(cityId) {
+  if (!allEqs.length) return [];
+  const coord    = CITY_COORDS[cityId];
+  const provName = normProv(PROV_MAP[cityId] || cityId);
+
+  return allEqs.filter(e => {
+    if (e.province && e.province.trim() !== '') {
+      const p = normProv(e.province);
+      if (p === provName) return true;
+      if (p.includes(provName) || provName.includes(p)) return true;
+    }
+    if (coord) {
+      const dlat = e.lat - coord.lat;
+      const dlon = e.lon - coord.lon;
+      return Math.sqrt(dlat*dlat + dlon*dlon) <= (coord.r || 1.2);
+    }
+    return false;
+  }).sort((a,b) => b.ts - a.ts);
+}
+
+
+function getEqStats(cityId, eqs) {
+  const provName = normProv(PROV_MAP[cityId] || cityId);
+  let direkt = 0, civar = 0;
+  eqs.forEach(e => {
+    if (e.province && e.province.trim() !== '') {
+      const p = normProv(e.province);
+      if (p === provName || p.includes(provName) || provName.includes(p)) {
+        direkt++;
+        return;
+      }
+    }
+    civar++;
+  });
+  return { direkt, civar };
+}
+
+
+function updateRiskDots() {
+  document.querySelectorAll('.prov-pill').forEach(pill => {
+    const cityId = pill.dataset.id;
+    const eqs = getEqsForCity(cityId);
+    const dot = pill.querySelector('.rdot');
+    if (!dot) return;
+    dot.className = 'rdot';
+    if (eqs.length === 0) return;
+    const { risk } = getRiskFromEqs(eqs);
+    dot.classList.add(risk === 'high' ? 'high' : risk === 'mid' ? 'mid' : 'low');
+  });
+}
+
+function getRiskFromEqs(eqs) {
+  if (!eqs.length) return { risk:'low', label:'Düşük Aktivite' };
+  const maxMag = Math.max(...eqs.map(e => e.mag));
+  if (maxMag >= 4 || eqs.length >= 10) return { risk:'high', label:'Yüksek Risk Bölgesi' };
+  if (maxMag >= 3 || eqs.length >= 5)  return { risk:'mid',  label:'Orta Risk Bölgesi' };
+  return { risk:'low', label:'Düşük Risk Bölgesi' };
+}
+
+function getDailyBars(eqs) {
+  const bars = [0,0,0,0,0,0,0];
+  const now = Date.now();
+  eqs.forEach(e => {
+    const daysAgo = Math.floor((now - e.ts) / (24*60*60*1000));
+    if (daysAgo >= 0 && daysAgo < 7) bars[6 - daysAgo]++;
+  });
+  return bars;
+}
+
+
+let aktifIl = '';
+
+
+
+
+const DAYS = ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+
+async function openPanel(cityId, cityName) {
+  document.querySelectorAll('.prov-pill').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll(`.prov-pill[data-id="${cityId}"]`).forEach(p => p.classList.add('active'));
+
+  aktifIl = cityName;
+  document.getElementById('pCity').textContent = cityName;
+  
+  await fetchKandilli();
+  document.getElementById('aiTxt').innerHTML = '<span class="ai-loading"><span class="ai-spinner"></span>Analiz hazırlanıyor...</span>';
+  document.getElementById('rPill').textContent = '';
+
+  document.getElementById('panel').classList.add('open');
+  document.getElementById('mobOverlay').classList.add('on');
+
+  
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tcont').forEach(t => t.classList.remove('active'));
+  document.querySelector('[data-tab="act"]').classList.add('active');
+  document.getElementById('tab-act').classList.add('active');
+
+  
+  const eqs = getEqsForCity(cityId);
+  const { risk, label } = getRiskFromEqs(eqs);
+  const bars = getDailyBars(eqs);
+
+  document.getElementById('secCnt').textContent = eqs.length + ' olay';
+
+  const mx = Math.max(...bars, 1);
+  document.getElementById('chartBars').innerHTML = bars.map((v,i) => `
+    <div class="cbar-col">
+      <div class="cbar ${v>0?'on':''}" style="height:${Math.max(3,v/mx*42)}px"></div>
+      <span class="cbar-lbl">${DAYS[i]}</span>
+    </div>`).join('');
+
+  document.getElementById('eqList').innerHTML = eqs.length
+    ? eqs.slice(0,8).map(e => `
+        <div class="eq-row">
+          <div class="eq-badge ${magClass(e.mag)}">M${e.mag.toFixed(1)}</div>
+          <div class="eq-info"><div class="eq-loc">${e.place}</div><div class="eq-meta">${timeAgo(e.ts)}</div></div>
+          <div class="eq-dep">${e.depth} km</div>
+        </div>`).join('')
+    : '<div style="font-size:11px;color:var(--text3);padding:10px 0;">Bu hafta kayıtlı hareket yok.</div>';
+
+
+  const weekCount = eqs.length;
+  const maxM = eqs.length ? Math.max(...eqs.map(e => e.mag)) : 0;
+  const avgDaily = weekCount / 7;
+
+  const m4rate = maxM >= 4 ? 0.4 : maxM >= 3 ? 0.12 : maxM >= 2 ? 0.04 : 0.01;
+  const activityMult = Math.min(1 + avgDaily * 0.15, 2.5);
+  const lambda = m4rate * activityMult;
+  const p7  = Math.round(Math.min((1 - Math.exp(-lambda * 1))  * 100, 92));
+  const p15 = Math.round(Math.min((1 - Math.exp(-lambda * 2.1)) * 100, 95));
+  const p30 = Math.round(Math.min((1 - Math.exp(-lambda * 4.3)) * 100, 97));
+
+  ['pf7','pf15','pf30'].forEach(k => document.getElementById(k).style.width = '0%');
+  ['pp7','pp15','pp30'].forEach(k => document.getElementById(k).textContent = '—');
+  setTimeout(() => {
+    document.getElementById('pf7').style.width  = p7+'%';  document.getElementById('pp7').textContent  = '%'+p7;
+    document.getElementById('pf15').style.width = p15+'%'; document.getElementById('pp15').textContent = '%'+p15;
+    document.getElementById('pf30').style.width = p30+'%'; document.getElementById('pp30').textContent = '%'+p30;
+  }, 150);
+
+  
+  const rp = document.getElementById('rPill');
+  rp.textContent = '● ' + label;
+  rp.className = 'risk-pill ' + risk;
+
+  
+  document.getElementById('aiTxt').innerHTML = '<span class="ai-loading"><span class="ai-spinner"></span>Analiz hazırlanıyor...</span>';
+
+  const eqData = eqs.slice(0, 10).map(e => ({
+    mag: e.mag.toFixed(1),
+    place: e.place,
+    depth: e.depth,
+    time: timeAgo(e.ts)
+  }));
+
+  try {
+    const apiRes = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ city: cityName, cityId, earthquakes: eqData, count: weekCount, maxMag: maxM.toFixed(1), ctx: IL_CTX[cityId] || null })
+    });
+    const data = await apiRes.json();
+    if (data.analysis) {
+      document.getElementById('aiTxt').textContent = data.analysis;
+    } else {
+      throw new Error(data.error || 'boş yanıt');
+    }
+  } catch(e) {
+    
+    document.getElementById('aiTxt').textContent = buildLocalAnalysis(cityId, cityName, eqs, risk, maxM, weekCount, getEqStats(cityId, eqs));
+  }
+}
+
+function buildLocalAnalysis(cityId, city, eqs, risk, maxM, count, stats) {
+  const ctx = IL_CTX[cityId];
+
+  
+  const avgDepth = count > 0 ? +(eqs.reduce((s,e) => s+e.depth, 0) / count).toFixed(1) : 0;
+  const shallow  = eqs.filter(e => e.depth < 10).length;
+  const deep     = eqs.filter(e => e.depth >= 35).length;
+  const m4plus   = eqs.filter(e => e.mag >= 4).length;
+  const m3plus   = eqs.filter(e => e.mag >= 3 && e.mag < 4).length;
+  const m2plus   = eqs.filter(e => e.mag >= 2 && e.mag < 3).length;
+  const enBuyuk  = maxM > 0 ? maxM.toFixed(1) : null;
+  const sonOlay  = eqs[0];
+  const seed     = Math.floor(Date.now() / 1000); 
+
+  function sec(liste) {
+    return liste[seed % liste.length];
+  }
+
+  
+  if (count === 0) {
+    if (!ctx) return city + " ilinde son 3 günde herhangi bir sismik hareket kaydedilmedi. Bölge şu an sessiz.";
+    return sec([
+      city + " şu an sismik olarak sakin bir dönem geçiriyor. " + ctx.fay + " konumundaki bu bölge, " + ctx.not.charAt(0).toLowerCase() + ctx.not.slice(1) + "; ancak son 3 günde ölçülebilir bir hareket gözlemlenmedi.",
+      city + ", " + ctx.fay + " konumunda yer alıyor. Son 3 gün içinde kayıtlı bir sismik hareket bulunmuyor. " + ctx.not + ".",
+      ctx.not + ". Buna karşın son 3 günde " + city + " için herhangi bir olay kaydedilmedi; bölge şimdilik sessiz görünüyor."
+    ]);
+  }
+
+  
+  function derinlik() {
+    if (shallow >= count * 0.65)
+      return sec([
+        "Odakların büyük çoğunluğu 10 km'nin altında; bu durum, yüzey yakını kırıkların gerilim boşalttığına işaret ediyor.",
+        "Sığ odaklı olaylar ön plana çıkıyor: derinliklerin büyük bölümü 10 km'nin altında seyrediyor.",
+        "10 km'nin altındaki sığ odaklar, kabuğun üst tabakalarındaki aktif kırıklanmayı yansıtıyor."
+      ]);
+    if (deep >= count * 0.4)
+      return sec([
+        avgDepth + " km ortalama derinlikle olaylar, derin kabuk dinamiklerinden beslendiğine işaret ediyor.",
+        "Odak derinliklerinin ortalaması " + avgDepth + " km düzeyinde; derin kabuk gerilimi belirleyici etken olabilir.",
+        "Olayların önemli bir kısmı 35 km'nin altında kaydedildi; bu, alt kabuk kökenli gerilmeleri akla getiriyor."
+      ]);
+    return sec([
+      "Ortalama odak derinliği " + avgDepth + " km olup bu değer, bölgenin tipik tektonik örüntüsüyle örtüşüyor.",
+      "Odaklar " + avgDepth + " km civarında yoğunlaşıyor; hem sığ hem de orta derinlikli kaynaklardan beslenen karma bir tablo.",
+      avgDepth + " km'lik ortalama derinlik, bölgede her iki kabuk tabakasının da aktif olduğunu düşündürüyor."
+    ]);
+  }
+
+  
+  function buyukluk() {
+    if (m4plus >= 3)
+      return sec([
+        m4plus + " ayrı olay M4.0 eşiğini aştı; bu büyüklükteki sarsıntılar geniş bir alanda hissedilebilir.",
+        "Son 3 günde " + m4plus + " kez M4.0 üzeri aktivite kaydedildi; bölge belirgin bir gerilim boşaltımı yaşıyor.",
+        "M4.0 üzerinde " + m4plus + " olay öne çıkıyor; bunlar çevre illerde de hissedilmiş olabilir."
+      ]);
+    if (m4plus === 2)
+      return sec([
+        "İki ayrı M4.0 üzeri olay kayıt altına alındı; bunlar bölge halkı tarafından hissedilmiş olabilir.",
+        "En dikkat çekici iki olay M4.0 eşiğini geçti. En büyüğü M" + enBuyuk + " olarak ölçüldü.",
+        "M4.0 ve üzeri iki sarsıntı, bölgedeki tektonik gerilimin belirgin bir biçimde dışa vurduğunu gösteriyor."
+      ]);
+    if (m4plus === 1)
+      return sec([
+        "En büyük olay M" + enBuyuk + " ile ölçüldü; bu büyüklük, bölge sakinlerinin bir kısmı tarafından hissedilebilir.",
+        "Dönemin en dikkat çekici sarsıntısı M" + enBuyuk + " büyüklüğünde gerçekleşti.",
+        "M" + enBuyuk + " büyüklüğündeki olay, kısa süreli de olsa yüzey etkileri yaratmış olabilir."
+      ]);
+    if (m3plus > 0)
+      return sec([
+        m3plus + " olay M3.0 sınırını aştı; bu büyüklükteki sarsıntılar hassas kişiler tarafından hissedilebilir.",
+        "Olayların " + m3plus + " tanesi M3.0 ile M4.0 arasında kaydedildi; bölgede orta düzey bir aktivite söz konusu.",
+        "M3 ile M4 arasındaki " + m3plus + " olay, bölgede süregelen tektonik gerilimin göstergesi."
+      ]);
+    if (m2plus > 0)
+      return sec([
+        "Kaydedilen olayların büyük bölümü M2 ile M3 arasında; çoğu yalnızca sismik aletlerle tespit edilebilir düzeyde.",
+        "Olaylar M2-M3 aralığında seyrediyor; insan tarafından hissedilmesi pek olası değil.",
+        "Düşük büyüklüklü olaylar hâkim; bunlar kabuk içindeki küçük ölçekli gerilim boşalımlarına karşılık geliyor."
+      ]);
+    return sec([
+      "Tüm olaylar M2'nin altında seyretti; bunlar yalnızca hassas sismik ağlar tarafından tespit edilebildi.",
+      "Kaydedilen aktivite M2 eşiğinin altında kaldı; insan tarafından hissedilebilir düzeyde değil.",
+      "Çok düşük büyüklüklü mikroaktivite söz konusu; sismik ağlar dışında fark edilmesi güç."
+    ]);
+  }
+
+  
+  const direkt = stats ? stats.direkt : count;
+  const civar  = stats ? stats.civar  : 0;
+  const civarNot = civar > 0
+    ? " (bunların " + direkt + " tanesi doğrudan " + city + "'e ait, " + civar + " tanesi ise yakın bölgeden)"
+    : "";
+  const civarKisa = civar > 0
+    ? " Bu hareketlerin bir kısmı çevre illerden kaynaklanıyor; ancak " + city + "'i etkileme potansiyeli taşıdığı için tabloya dahil edildi."
+    : "";
+
+  function aktivite() {
+    if (count >= 20)
+      return sec([
+        "Son 3 günde bölgede" + civarNot + " toplam " + count + " olay kaydedildi; yoğun bir sismik aktivite söz konusu." + civarKisa,
+        city + " ve yakın çevresinde son 3 günde " + count + " sismik olay tespit edildi; bu, dikkat çekici bir yoğunluğa işaret ediyor." + civarKisa,
+        count + " olayla son 3 gün bölge için oldukça hareketli geçti." + civarKisa
+      ]);
+    if (count >= 10)
+      return sec([
+        "Son 3 günde " + city + " ve çevresinde " + count + " olay kaydedildi; aktivite ortalamanın üzerinde seyrediyor." + civarKisa,
+        city + " bölgesinde son 3 günde " + count + " sismik olay tespit edildi." + civarKisa,
+        count + " kayıtla son 3 gün, bölge için normalin üzerinde bir tablo ortaya koyuyor." + civarKisa
+      ]);
+    if (count >= 5)
+      return sec([
+        "Son 3 günde " + city + " ve yakın çevresinde " + count + " sismik olay kayıt altına alındı." + civarKisa,
+        city + " bölgesi için son 3 günde toplam " + count + " olay tespit edildi." + civarKisa,
+        count + " olayla son 3 gün, bölgede ölçülü bir sismik hareketliliğe işaret ediyor." + civarKisa
+      ]);
+    return sec([
+      "Son 3 günde " + city + " ve yakın çevresinde " + count + " olay kaydedildi; aktivite görece sınırlı." + civarKisa,
+      city + " bölgesi son 3 günde " + count + " olayla düşük düzeyde bir hareketlilik gösterdi." + civarKisa,
+      count + " olayla son 3 gün, " + city + " için sakin sayılabilecek bir tablo sunuyor." + civarKisa
+    ]);
+  }
+
+  
+  if (ctx) {
+    const c1 = aktivite();
+    const c2 = buyukluk();
+    const c3 = derinlik();
+    const c4 = ctx.not.endsWith('.') ? ctx.not : ctx.not + '.';
+
+    return sec([
+      city + ", " + ctx.fay + " konumunda yer alıyor. " + c1 + " " + c2 + " " + c3 + " " + c4,
+      c1 + " " + c2 + " " + c3 + " " + city + ", " + ctx.fay + " konumundadır; " + c4.charAt(0).toLowerCase() + c4.slice(1),
+      city + ", " + ctx.fay + " konumundadır. " + c3 + " " + c1 + " " + c2 + " " + c4
+    ]);
+  }
+
+  return aktivite() + " " + buyukluk() + " " + derinlik();
+}
+
+
+const regionsEl = document.getElementById('regions');
+REGIONS.forEach((reg, regIdx) => {
+  const card = document.createElement('div');
+  card.className = 'region-card' + (regIdx <= 1 ? ' open' : '');
+  const title = document.createElement('div');
+  title.className = 'region-title';
+
+  const titleText = document.createElement('span');
+  titleText.className = 'region-title-txt';
+  titleText.textContent = reg.title;
+
+  const btn = document.createElement('span');
+  const isInitOpen = regIdx <= 1;
+  btn.className = 'r-btn ' + (isInitOpen ? 'open' : 'closed');
+  btn.textContent = isInitOpen ? 'GİZLE' : 'GÖSTER';
+
+  title.appendChild(titleText);
+  title.appendChild(btn);
+
+  const wrap = document.createElement('div');
+  wrap.className = 'prov-wrap';
+  const wrapInner = document.createElement('div');
+  wrapInner.className = 'prov-wrap-inner';
+  wrap.appendChild(wrapInner);
+
+  let animTimer = null;
+  title.addEventListener('click', () => {
+    const opening = !card.classList.contains('open');
+    card.classList.add('animating');
+    card.classList.toggle('open');
+    btn.className = 'r-btn ' + (opening ? 'open' : 'closed');
+    btn.textContent = opening ? 'GİZLE' : 'GÖSTER';
+    clearTimeout(animTimer);
+    animTimer = setTimeout(() => card.classList.remove('animating'), 340);
+  });
+
+  card.appendChild(title);
+  let list = document.createElement('div');
+  list.className = 'prov-list';
+
+
+  reg.provs.forEach(p => {
+    const pill = document.createElement('div');
+    if (p.header) {
+      
+      wrapInner.appendChild(list);
+      const hdr = document.createElement('div');
+      hdr.className = 'akdeniz-header';
+      hdr.textContent = p.n.replace(/─/g,'').trim();
+      wrapInner.appendChild(hdr);
+      list = document.createElement('div');
+      list.className = 'prov-list';
+      return;
+    }
+    pill.className = 'prov-pill';
+    pill.dataset.id = p.id;
+    const riskLabel = p.r === 'high' ? 'Yüksek risk' : p.r === 'mid' ? 'Orta risk' : 'Düşük risk';
+    pill.innerHTML = `<span class="prov-name">${p.n}</span>${p.r ? `<span class="rdot ${p.r}" aria-hidden="true"></span>` : '<span class="rdot" aria-hidden="true"></span>'}`;
+    pill.setAttribute('aria-label', p.n + ', ' + riskLabel + '. Analiz için dokunun.');
+    pill.setAttribute('role', 'button');
+    pill.setAttribute('tabindex', '0');
+    pill.addEventListener('click', () => openPanel(p.id, p.n));
+    list.appendChild(pill);
+  });
+  wrapInner.appendChild(list);
+  card.appendChild(wrap);
+  regionsEl.appendChild(card);
+});
+
+
+let openDrop = null;
+function toggleDrop(id, el) {
+  const drop = document.getElementById(id);
+  if (openDrop && openDrop !== id) document.getElementById(openDrop).classList.remove('open');
+  document.querySelectorAll('.hstat').forEach(s => s.classList.remove('active'));
+  const isOpen = drop.classList.toggle('open');
+  if (isOpen) { el.classList.add('active'); openDrop = id; } else openDrop = null;
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.hstat')) {
+    document.querySelectorAll('.hdrop').forEach(d => d.classList.remove('open'));
+    document.querySelectorAll('.hstat').forEach(s => s.classList.remove('active'));
+    openDrop = null;
+  }
+});
+
+
+document.getElementById('mobOverlay').addEventListener('click', () => {
+  document.getElementById('panel').classList.remove('open');
+  document.getElementById('mobOverlay').classList.remove('on');
+  document.getElementById('mobOverlay').classList.remove('on');
+  activePanelId = null; activePanelName = null;
+});
+document.getElementById('pClose').addEventListener('click', () => {
+  document.getElementById('panel').classList.remove('open');
+  document.getElementById('mobOverlay').classList.remove('on');
+  document.querySelectorAll('.prov-pill').forEach(p => p.classList.remove('active'));
+});
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', function() {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.tcont').forEach(x => x.classList.remove('active'));
+  this.classList.add('active');
+  document.getElementById('tab-' + this.dataset.tab).classList.add('active');
+}));
+
+
+function loadDemoData() {
+  const now = Date.now();
+  allEqs = [
+    {ts:now-1*3600000,  lat:41.01,lon:28.96,mag:3.4,depth:11,place:'Silivri Açıkları (İstanbul)'},
+    {ts:now-8*3600000,  lat:40.98,lon:28.61,mag:2.8,depth:8, place:'Büyükçekmece (İstanbul)'},
+    {ts:now-3*3600000,  lat:38.35,lon:26.82,mag:4.1,depth:7, place:'Seferihisar Açıkları (İzmir)'},
+    {ts:now-14*3600000, lat:38.48,lon:26.68,mag:3.2,depth:10,place:'Urla (İzmir)'},
+    {ts:now-2*3600000,  lat:37.52,lon:36.82,mag:3.8,depth:9, place:'Pazarcık (Kahramanmaraş)'},
+    {ts:now-12*3600000, lat:37.61,lon:37.08,mag:3.1,depth:12,place:'Elbistan (Kahramanmaraş)'},
+    {ts:now-1*3600000,  lat:37.06,lon:37.38,mag:3.6,depth:10,place:'Nurdağı (Gaziantep)'},
+    {ts:now-4*3600000,  lat:36.4,lon:36.35, mag:3.5,depth:8, place:'İskenderun (Hatay)'},
+    {ts:now-5*3600000,  lat:40.18,lon:29.06,mag:2.9,depth:14,place:'İznik (Bursa)'},
+    {ts:now-6*3600000,  lat:40.84,lon:31.16,mag:2.5,depth:9, place:'Düzce Merkez'},
+    {ts:now-2*86400000, lat:38.67,lon:39.22,mag:3.0,depth:10,place:'Sivrice (Elazığ)'},
+    {ts:now-3*86400000, lat:38.67,lon:39.22,mag:2.4,depth:8, place:'Palu (Elazığ)'},
+  ];
+  last24h = allEqs.filter(e => e.ts > now - 86400000);
+  topWeek = [...allEqs].sort((a,b) => b.mag - a.mag).slice(0,8);
+  updateHeader();
+  updateTicker();
+  buildDropdowns();
+  updateRiskDots();
+}
+
+
+fetchKandilli();
+
+setInterval(fetchKandilli, 5 * 1000);
+</script>
+</script>
+<script>
+
+
+
+const SUPABASE_URL = 'https://nskwxgdiehvrzzznhljp.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5za3d4Z2RpZWh2cnp6em5obGpwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM4NDcxNjYsImV4cCI6MjA4OTQyMzE2Nn0.7uWBf8_oI-Fwg-HCawL-Jmqw0zzeJHOg3BJlAZeWAT0';
+const ADMIN_ADI    = 'BURAYA_ADMIN_ADI';
+const ADMIN_IDS    = ['u_j4inopt50c9mmwk0how'];
+
+const sb = window.supabase?.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+
+function getUserId() {
+  let uid = localStorage.getItem('tdb_uid');
+  if (!uid) {
+    uid = 'u_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    localStorage.setItem('tdb_uid', uid);
+  }
+  return uid;
+}
+
+
+function getUserAdi() {
+  let adi = localStorage.getItem('tdb_adi');
+  if (!adi) {
+    const harf = String.fromCharCode(65 + Math.floor(Math.random() * 26));
+    const sayi = String(Math.floor(Math.random() * 99) + 1).padStart(2, '0');
+    adi = harf + sayi;
+    localStorage.setItem('tdb_adi', adi);
+  }
+  return adi;
+}
+
+const myId  = getUserId();
+const myAdi = getUserAdi();
+let sohbetAcik = false;
+let yeniMesajSayisi = 0;
+let sonMesajId = 0;
+let pollingInterval = null;
+
+async function bildirimAboneOl() {
+  try {
+    await OneSignal.Notifications.requestPermission();
+    await new Promise(r => setTimeout(r, 1500));
+    
+    document.getElementById('sohbetAlt').innerHTML = '<input class="sohbet-input" id="sohbetInput" aria-label="Mesaj yaz" placeholder="Mesajini yaz..." maxlength="200"/><button class="sohbet-gonder" onclick="mesajGonder()">Gonder</button>';
+  } catch(e) {}
+}
+
+function adiDegistir() {
+  const yeniAdi = prompt('Yeni kullanıcı adın (maks 12 karakter):', myAdi);
+  if (!yeniAdi || !yeniAdi.trim()) return;
+  const temiz = yeniAdi.trim().slice(0, 12).replace(/[^a-zA-Z0-9çğışöüÇĞİŞÖÜ]/g, '');
+  if (!temiz) { alert('Geçersiz ad. Sadece harf ve rakam kullanabilirsin.'); return; }
+  localStorage.setItem('tdb_adi', temiz);
+  location.reload();
+}
+
+function sohbetAc() {
+  sohbetAcik = true;
+  document.getElementById('sohbetPanel').classList.add('open');
+  document.getElementById('sohbetOverlay').style.display = 'block';
+  const kullaniciEl = document.getElementById('sohbetKullanici');
+  kullaniciEl.innerHTML = '<span style="color:#333;font-weight:700;font-size:11px;">' + myAdi + '</span>';
+  yeniMesajSayisi = 0;
+  document.getElementById('sohbetBadge').style.display = 'none';
+  document.getElementById('sohbetBadge').textContent = '';
+  mesajlariYukle();
+  
+  if (!pollingInterval) {
+    pollingInterval = setInterval(yeniMesajlariKontrolEt, 1500);
+  }
+}
+
+function sohbetKapat() {
+  sohbetAcik = false;
+  document.getElementById('sohbetPanel').classList.remove('open');
+  document.getElementById('sohbetOverlay').style.display = 'none';
+}
+
+function zamanFormat(ts) {
+  return new Date(ts).toLocaleTimeString('tr-TR', {hour:'2-digit', minute:'2-digit'});
+}
+
+function isAdmin(adi, uid) {
+  if (uid) return ADMIN_IDS.includes(uid);
+  return false;
+}
+
+let alintMesaj = null;
+
+function alintIptal() {
+  alintMesaj = null;
+  document.getElementById('alintBar').style.display = 'none';
+  document.getElementById('alintText').textContent = '';
+}
+
+function mesajaBasiliTut(m) {
+  alintMesaj = m;
+  document.getElementById('alintBar').style.display = 'flex';
+  document.getElementById('alintText').textContent = m.kullanici_adi + ': ' + m.mesaj.slice(0, 60) + (m.mesaj.length > 60 ? '...' : '');
+  document.getElementById('sohbetInput').focus();
+}
+
+function mesajHTML(m, alintMi) {
+  const benim   = m.kullanici_id === myId;
+  const admin   = isAdmin(m.kullanici_adi, m.kullanici_id);
+  
+  const kisiselEngel = (!benim && !admin)
+    ? `<button class="s-engelle-btn" style="display:none;" onclick="kisiselEngelle('${m.kullanici_id}','${m.kullanici_adi}')">🚫</button>`
+    : '';
+  
+  const adminButonlar = (!benim && ADMIN_IDS.includes(myId))
+    ? `<div class="admin-btn-grup" style="display:none;flex-direction:column;gap:4px;align-self:center;">
+        <button class="s-engelle-btn" onclick="engelleKullanici('${m.kullanici_id}','${m.kullanici_adi}')">🚫</button>
+        <button class="s-dogrula-btn" onclick="dogrulaKullanici('${m.kullanici_id}','${m.kullanici_adi}',this)">✚</button>
+       </div>`
+    : '';
+  const engelle = ADMIN_IDS.includes(myId) ? adminButonlar : kisiselEngel;
+  const alintHTML = m.alinti_adi
+    ? `<div class="s-alinti"><b>${m.alinti_adi}:</b> ${(m.alinti_txt||'').replace(/</g,'&lt;').slice(0,60)}</div>`
+    : '';
+  const alintUyari = alintMi ? ' alinti-uyari' : '';
+  return `<div class="s-satir ${benim?'benim':'diger'}" data-id="${m.id}" onclick="mesajTikla(this)">
+    ${!benim ? `<div class="s-ust"><span class="s-isim${admin?' admin-isim':''}">${m.kullanici_adi}${admin?' 👑':''}${m.verified?'<span class="verified-badge">✓</span>':''}</span></div>` : ''}
+    <div style="display:flex;align-items:flex-end;gap:6px;${benim?'justify-content:flex-end;':''}">
+      <div class="s-mesaj${admin?' admin-msg':''}${alintUyari}" data-id="${m.id}"
+        oncontextmenu="event.preventDefault();mesajaBasiliTut(${JSON.stringify({id:m.id,kullanici_adi:m.kullanici_adi,mesaj:m.mesaj}).replace(/"/g,'&quot;')})"
+        ontouchstart="uzunBas(this,${JSON.stringify({id:m.id,kullanici_adi:m.kullanici_adi,mesaj:m.mesaj}).replace(/"/g,'&quot;')})"
+        ontouchend="kısaBas()">
+        ${alintHTML}
+        <div class="s-txt">${m.mesaj.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
+      </div>
+      ${engelle}
+    </div>
+    <div class="s-zaman">${zamanFormat(m.olusturuldu)}</div>
+  </div>`;
+}
+function uzunBas(el, m) {
+  uzunBasTimer = setTimeout(() => mesajaBasiliTut(m), 500);
+}
+function kısaBas() {
+  clearTimeout(uzunBasTimer);
+}
+
+async function mesajlariYukle() {
+  if (!sb) return;
+  const { data, error } = await sb.from('mesajlar')
+    .select('*')
+    .eq('engellendi', false)
+    .order('olusturuldu', {ascending: true})
+    .limit(100);
+  if (!data || error) return;
+
+  const { data: eng } = await sb.from('engelliler').select('kullanici_id');
+  const engSet = new Set((eng||[]).map(e => e.kullanici_id));
+  const { data: verifiedList } = await sb.from('verified_users').select('kullanici_id');
+  const verifiedSet = new Set((verifiedList||[]).map(v => v.kullanici_id));
+  const kisiselEngeller = new Set(getKisiselEngeller());
+  const filtreli = data.filter(m => !engSet.has(m.kullanici_id) && !kisiselEngeller.has(m.kullanici_id));
+  filtreli.forEach(m => { m.verified = verifiedSet.has(m.kullanici_id); });
+
+  const el = document.getElementById('sohbetMesajlar');
+  if (filtreli.length === 0) {
+    el.innerHTML = '<div style="text-align:center;padding:20px;color:#aaa;font-size:11px;">Henüz mesaj yok. İlk sen yaz!</div>';
+    return;
+  }
+  el.innerHTML = filtreli.map(m => mesajHTML(m, m.alinti_adi === myAdi)).join('');
+  el.scrollTop = el.scrollHeight;
+  el.scrollTop = el.scrollHeight;
+  if (filtreli.length > 0) sonMesajId = filtreli[filtreli.length-1].id;
+}
+
+async function yeniMesajlariKontrolEt() {
+  if (!sb || !sohbetAcik) return;
+  const { data } = await sb.from('mesajlar')
+    .select('*')
+    .eq('engellendi', false)
+    .gt('id', sonMesajId)
+    .order('olusturuldu', {ascending: true});
+  if (!data || data.length === 0) return;
+
+  const { data: eng } = await sb.from('engelliler').select('kullanici_id');
+  const engSet = new Set((eng||[]).map(e => e.kullanici_id));
+
+  const el = document.getElementById('sohbetMesajlar');
+  const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+
+  const kisiselEngeller2 = new Set(getKisiselEngeller());
+  data.filter(m => !engSet.has(m.kullanici_id) && !kisiselEngeller2.has(m.kullanici_id)).forEach(m => {
+    if (document.querySelector(`.s-satir[data-id="${m.id}"]`)) return;
+    const alintMi = m.alinti_adi === myAdi;
+    el.innerHTML += mesajHTML(m, alintMi);
+    sonMesajId = Math.max(sonMesajId, m.id);
+  });
+
+  if (atBottom) el.scrollTop = el.scrollHeight;
+
+  
+  if (!sohbetAcik && data.length > 0) {
+    const badge = document.getElementById('sohbetBadge');
+    badge.style.display = 'block';
+  }
+}
+
+async function mesajGonder() {
+  if (!sb) return;
+  const input = document.getElementById('sohbetInput');
+  const mesaj = input.value.trim();
+  if (!mesaj) return;
+
+  input.value = '';
+  const kayit = {
+    kullanici_id: myId,
+    kullanici_adi: myAdi,
+    mesaj: mesaj,
+    engellendi: false,
+    alinti_adi: alintMesaj ? alintMesaj.kullanici_adi : null,
+    alinti_txt: alintMesaj ? alintMesaj.mesaj.slice(0,100) : null
+  };
+  alintIptal();
+
+  const { data } = await sb.from('mesajlar').insert(kayit).select();
+
+  if (data && data[0]) {
+    const el = document.getElementById('sohbetMesajlar');
+    el.innerHTML += mesajHTML(data[0], false);
+    el.scrollTop = el.scrollHeight;
+    sonMesajId = Math.max(sonMesajId, data[0].id);
+  }
+}
+
+async function dogrulaKullanici(uid, adi, btn) {
+  if (!ADMIN_IDS.includes(myId)) return;
+  const { data: mevcut } = await sb.from('verified_users').select('id').eq('kullanici_id', uid);
+  const zatenVar = mevcut && mevcut.length > 0;
+  const onay = zatenVar
+    ? adi + ' için doğrulama rozeti kaldırılsın mı?'
+    : adi + ' için doğrulama rozeti eklensin mi?';
+  if (!confirm(onay)) return;
+  if (zatenVar) {
+    await sb.from('verified_users').delete().eq('kullanici_id', uid);
+  } else {
+    await sb.from('verified_users').insert({ kullanici_id: uid, kullanici_adi: adi });
+  }
+  
+  document.querySelectorAll('.s-satir').forEach(el => {
+    const isim = el.querySelector('.s-isim');
+    if (!isim) return;
+    const ad = isim.textContent.replace('👑','').replace('✓','').trim();
+    if (ad.trim() === adi.trim()) {
+      const badge = isim.querySelector('.verified-badge');
+      if (!zatenVar && !badge) {
+        const b = document.createElement('span');
+        b.className = 'verified-badge';
+        b.textContent = '✓';
+        isim.appendChild(b);
+      } else if (zatenVar && badge) {
+        badge.remove();
+      }
+    }
+  });
+}
+
+function getKisiselEngeller() {
+  try { return JSON.parse(localStorage.getItem('tdb_engel') || '[]'); } catch(e) { return []; }
+}
+
+function mesajTikla(satir) {
+  
+  document.querySelectorAll('.s-satir.aktif').forEach(el => {
+    if (el !== satir) el.classList.remove('aktif');
+  });
+  satir.classList.toggle('aktif');
+}
+
+function kisiselEngelle(uid, adi) {
+  if (!confirm(adi + ' adlı kullanıcıyı kendiniz için engellemek istiyor musunuz?')) return;
+  const liste = getKisiselEngeller();
+  if (!liste.includes(uid)) {
+    liste.push(uid);
+    localStorage.setItem('tdb_engel', JSON.stringify(liste));
+  }
+  
+  document.querySelectorAll('.s-satir').forEach(el => {
+    const isim = el.querySelector('.s-isim');
+    if (isim && isim.textContent.replace(' 👑','').trim() === adi) el.remove();
+  });
+}
+
+async function engelleKullanici(uid, adi) {
+  if (!ADMIN_IDS.includes(myId)) return;
+  if (!confirm(adi + ' adlı kullanıcıyı engellemek istediğinizden emin misiniz?')) return;
+  await sb.from('engelliler').insert({ kullanici_id: uid });
+  await sb.from('mesajlar').update({ engellendi: true }).eq('kullanici_id', uid);
+  
+  document.querySelectorAll('.s-satir').forEach(el => {
+    const isim = el.querySelector('.s-isim');
+    if (isim && isim.textContent.replace(' 👑','').trim() === adi) el.remove();
+  });
+}
+
+
+
+</script>
+  <!-- SOHBET BUTONU -->
+  <button class="sohbet-btn" id="sohbetBtn" aria-label="Anlık sohbeti aç" onclick="if(typeof sohbetAc==='function')sohbetAc()">
+    <span class="sohbet-badge" id="sohbetBadge"></span>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+  </button>
+
+
+</body>
+</html>
